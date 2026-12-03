@@ -31,6 +31,10 @@
 - [Home](https://aiwithrakshith.tech/): profile, services, showcase, products, AI stack, FAQ and contact
 - [FAQ](https://aiwithrakshith.tech/#faq): answers about services, AI calling agents, booking and location
 - [Book a call](https://aiwithrakshith.tech/booking): free 1:1 session booking
+- [Insights](https://aiwithrakshith.tech/insights): plain-English guides on AI automation, AI calling agents and AI content for small businesses
+- [What is an AI calling agent?](https://aiwithrakshith.tech/insights/what-is-an-ai-calling-agent): what an AI calling agent does, how it works and the simplest way for a small business to start using one
+- [5 tasks every small business can automate this month](https://aiwithrakshith.tech/insights/5-tasks-to-automate): five common, repetitive jobs to hand to AI and automation
+- [Free AI checklist](https://aiwithrakshith.tech/ai-checklist): 10 practical AI automations for small businesses; free, no sign-up
 
 ## Profiles
 - Instagram (Kannada): https://www.instagram.com/aiwithrakshith/
@@ -38,3 +42,7 @@
 - Instagram (MyDesignNexus): https://www.instagram.com/mydesignnexus.in/
 - Instagram (MDN Creatives, AI films and ads): https://www.instagram.com/mdncreatives.in/
 - GitHub: https://github.com/aiwithrakshi-dev
+
+## Optional
+- [Privacy Policy](https://aiwithrakshith.tech/privacy): how aiwithrakshith.tech collects, uses and protects personal data
+- [Terms of Use](https://aiwithrakshith.tech/terms): terms for using the site, booking a free 1:1 session and using the AI assistant

@@ -3,7 +3,7 @@
 <p align="center">
   <a href="https://aiwithrakshith.tech/"><img src="https://img.shields.io/badge/aiwithrakshith.tech-0B0B12?style=for-the-badge&logo=framer&logoColor=white" alt="Website: aiwithrakshith.tech"></a>
   <a href="https://aiwithrakshith.tech/booking"><img src="https://img.shields.io/badge/Book%20a%20free%201%3A1%20call-007AFF?style=for-the-badge&logo=googlecalendar&logoColor=white" alt="Book a free 1:1 call"></a>
-  <a href="https://aiwithrakshith.tech/"><img src="https://img.shields.io/badge/Ask%20Rakshith%E2%80%99s%20AI-5E5CE6?style=for-the-badge&logo=elevenlabs&logoColor=white" alt="Talk to my AI assistant"></a>
+  <a href="https://aiwithrakshith.tech/#ai-agent"><img src="https://img.shields.io/badge/Ask%20Rakshith%E2%80%99s%20AI-5E5CE6?style=for-the-badge&logo=elevenlabs&logoColor=white" alt="Talk to my AI assistant"></a>
   <img src="https://komarev.com/ghpvc/?username=aiwithrakshi-dev&label=Profile%20views&color=FF375F&style=for-the-badge" alt="Profile views">
 </p>
 
@@ -26,7 +26,7 @@
 <p align="center">
   <a href="https://aiwithrakshith.tech/"><img src="assets/profile/find-website.svg" alt="Website: aiwithrakshith.tech" width="32%"></a>
   <a href="https://aiwithrakshith.tech/booking"><img src="assets/profile/find-booking.svg" alt="Book a free 1:1 call, Monday to Friday" width="32%"></a>
-  <a href="https://aiwithrakshith.tech/"><img src="assets/profile/find-assistant.svg" alt="Talk to my AI assistant, by voice or chat" width="32%"></a>
+  <a href="https://aiwithrakshith.tech/#ai-agent"><img src="assets/profile/find-assistant.svg" alt="Talk to my AI assistant, by voice or chat" width="32%"></a>
 </p>
 <p align="center">
   <a href="https://instagram.com/aiwithrakshi"><img src="assets/profile/find-instagram-kannada.svg" alt="Instagram (Kannada): @AIwithRakshith" width="32%"></a>
@@ -61,7 +61,7 @@ I help businesses put AI to work: automation, AI calling agents, custom software
 
 **AI stack:** 91 premium tools across AI chat, build & code, design, image, video, audio & voice, automation, backend & deploy, productivity, 3D and payments — [see them all](https://aiwithrakshith.tech/#stack)
 
-**Work with me:** [book a free 1:1 call](https://aiwithrakshith.tech/booking) (Mon–Fri, 9 AM–4 PM IST), talk to my AI assistant on [aiwithrakshith.tech](https://aiwithrakshith.tech/), or [start a project](https://aiwithrakshith.tech/#contact).
+**Work with me:** [book a free 1:1 call](https://aiwithrakshith.tech/booking) (Mon–Fri, 9 AM–4 PM IST), talk to my AI assistant on [aiwithrakshith.tech](https://aiwithrakshith.tech/#ai-agent), or [start a project](https://aiwithrakshith.tech/#contact).
 
 **Find me:** [Instagram (Kannada)](https://instagram.com/aiwithrakshi) · [Instagram (Global)](https://www.instagram.com/aiwithrakshi.global) · [MyDesignNexus](https://instagram.com/mydesignnexus.in)
 

@@ -29,10 +29,12 @@
 
 ## Pages
 - [Home](https://aiwithrakshith.tech/): profile, services, showcase, products, AI stack, FAQ and contact
+- [Who I work with](https://aiwithrakshith.tech/#industries): AI systems for businesses whose teams answer the same calls, messages and questions every day, with examples for nine industries, such as clinics & hospitals (calls answered, appointments booked 24/7 with WhatsApp reminders) and retail & local shops (WhatsApp orders and catalogue replies, answered instantly)
 - [AI assistant demo](https://aiwithrakshith.tech/#ai-agent): live demo of the AI receptionist Rakshith builds, running on the site (also the AI button at the bottom-right of every page); it speaks 42 languages, including Kannada, Hindi, Tamil and Telugu, checks Rakshith's real calendar and books a free 1:1
 - [How it works](https://aiwithrakshith.tech/#process): five steps from first call to live system: free 1:1 call, plan & quote, design & build, launch & training, support & improve
 - [Case studies](https://aiwithrakshith.tech/#case-studies): the site's own AI receptionist, MDN Creatives' AI films and reels, and a medicine-delivery platform in build
 - [DigiLeap5](https://aiwithrakshith.tech/#pricing): one fixed-price offer for small and local businesses: website, Google Business Profile, social launch and SEO, launched in five working hours
+- [Learn AI](https://aiwithrakshith.tech/#learn): free AI learning in Kannada and English: daily Kannada lessons on @AIwithRakshith, AI tools and workflows in English on @aiwithrakshi.global, AI reels, short films and ad creatives on @mdncreatives.in, the free AI checklist and the latest guides
 - [FAQ](https://aiwithrakshith.tech/#faq): answers about services, AI calling agents, booking and location
 - [Book a call](https://aiwithrakshith.tech/booking): free 1:1 session booking
 - [Insights](https://aiwithrakshith.tech/insights): plain-English guides on AI automation, AI calling agents and AI content for small businesses

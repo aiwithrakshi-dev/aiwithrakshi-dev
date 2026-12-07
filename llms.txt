@@ -35,7 +35,7 @@
 - [Case studies](https://aiwithrakshith.tech/#case-studies): the site's own AI receptionist, MDN Creatives' AI films and reels, and a medicine-delivery platform in build
 - [DigiLeap5](https://aiwithrakshith.tech/#pricing): one fixed-price offer for small and local businesses: website, Google Business Profile, social launch and SEO, launched in five working hours
 - [Learn AI](https://aiwithrakshith.tech/#learn): free AI learning in Kannada and English: daily Kannada lessons on @AIwithRakshith, AI tools and workflows in English on @aiwithrakshi.global, AI reels, short films and ad creatives on @mdncreatives.in, the free AI checklist and the latest guides
-- [FAQ](https://aiwithrakshith.tech/#faq): answers about services, AI calling agents, booking and location
+- [FAQ](https://aiwithrakshith.tech/#faq): straight answers about who Rakshith is, the six MyDesignNexus services, what an AI calling agent is, working with small businesses, where he is based, booking a free consultation, how quickly he replies, his Kannada AI lessons, the AI tools he uses, and his products ContentBrisk and Adsynthra
 - [Book a call](https://aiwithrakshith.tech/booking): free 1:1 session booking
 - [Insights](https://aiwithrakshith.tech/insights): plain-English guides on AI automation, AI calling agents and AI content for small businesses
 - [What is an AI calling agent?](https://aiwithrakshith.tech/insights/what-is-an-ai-calling-agent): what an AI calling agent does, how it works and the simplest way for a small business to start using one

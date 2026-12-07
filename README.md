@@ -3,7 +3,7 @@
 <p align="center">
   <a href="https://aiwithrakshith.tech/"><img src="https://img.shields.io/badge/aiwithrakshith.tech-0B0B12?style=for-the-badge&logo=framer&logoColor=white" alt="Website: aiwithrakshith.tech"></a>
   <a href="https://aiwithrakshith.tech/booking"><img src="https://img.shields.io/badge/Book%20a%20free%201%3A1%20call-007AFF?style=for-the-badge&logo=googlecalendar&logoColor=white" alt="Book a free 1:1 call"></a>
-  <a href="https://aiwithrakshith.tech/#ai-agent"><img src="https://img.shields.io/badge/Ask%20Rakshith%E2%80%99s%20AI-5E5CE6?style=for-the-badge&logo=elevenlabs&logoColor=white" alt="Talk to my AI assistant"></a>
+  <a href="https://aiwithrakshith.tech/#ai-agent"><img src="https://img.shields.io/badge/Ask%20Rakshith%E2%80%99s%20AI-5E5CE6?style=for-the-badge&logo=elevenlabs&logoColor=white" alt="Ask Rakshith’s AI: talk to my AI assistant"></a>
   <img src="https://komarev.com/ghpvc/?username=aiwithrakshi-dev&label=Profile%20views&color=FF375F&style=for-the-badge" alt="Profile views">
 </p>
 

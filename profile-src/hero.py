@@ -1,3 +1,9 @@
+"""Builds ../assets/profile/hero.svg, the animated panel at the top of the profile README (1200x676): the site's navigation
+bar and rail of icons, the hero card with his avatar and name, and the "Book a 1:1 call" card.
+
+build.sh runs it; to rebuild only this panel: python3 profile-src/hero.py (needs fonttools and brotli).
+It reads the avatar, profile picture and logo from input/ and the shared drawing helpers from kit.py, and has no options.
+"""
 import sys, re, base64
 import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

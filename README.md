@@ -75,6 +75,7 @@ I help businesses put AI to work: automation, AI calling agents, custom software
 - Every panel above is a hand-coded, animated SVG in the same design system as **[aiwithrakshith.tech](https://aiwithrakshith.tech/)**: Inter Display, Inter, Anton, Instrument Serif and JetBrains Mono (subset and embedded), the site's colour tokens and soft glass cards.
 - Motion is CSS inside each SVG and turns itself off when the visitor prefers reduced motion.
 - **`profile-src/`** generates them. Run `./profile-src/build.sh` (needs Python 3 with `fonttools` and `brotli`) and the files in `assets/profile/` are rebuilt.
+- **`llms.txt`** is the plain-text summary of the site for AI assistants. `aiwithrakshith.tech/llms.txt` redirects to this file on `main`, so a change pushed here is what the site serves.
 - GitHub Pages (`aiwithrakshi-dev.github.io/aiwithrakshi-dev`) forwards to aiwithrakshith.tech. `site/` is my earlier React portfolio, kept for reference.
 - Fonts are under the SIL Open Font License. Tool logos and names are trademarks of their owners.
 

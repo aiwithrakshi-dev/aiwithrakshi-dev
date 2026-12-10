@@ -291,18 +291,24 @@ function Process() {
   )
 }
 
+/* Loads public/data/tools.json. `failed` is set when the request errors, the status is not 2xx or the file is not a list,
+   so the Stack section can say so instead of showing "Loading tools…" forever. */
 function useTools() {
   const [tools, setTools] = useState<Tool[]>([])
+  const [failed, setFailed] = useState(false)
   useEffect(() => {
     let alive = true
-    fetch(`${BASE}data/tools.json`).then(r => r.json()).then((d: Tool[]) => { if (alive) setTools(d) }).catch(() => {})
+    fetch(`${BASE}data/tools.json`)
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() })
+      .then((d: unknown) => { if (!Array.isArray(d)) throw new Error('tools.json is not a list'); if (alive) setTools(d as Tool[]) })
+      .catch(() => { if (alive) setFailed(true) })
     return () => { alive = false }
   }, [])
-  return tools
+  return { tools, failed }
 }
 
 function Stack() {
-  const tools = useTools()
+  const { tools, failed } = useTools()
   const [q, setQ] = useState('')
   const [cat, setCat] = useState('All')
   const cats = useMemo(() => ['All', ...Array.from(new Set(tools.map(t => t.c)))], [tools])
@@ -339,7 +345,7 @@ function Stack() {
           </li>
         ))}
       </ul>
-      {tools.length === 0 && <p className="empty">Loading tools…</p>}
+      {tools.length === 0 && <p className="empty" role="status">{failed ? 'The tools list could not be loaded. Please reload the page.' : 'Loading tools…'}</p>}
       {tools.length > 0 && shown.length === 0 && <p className="empty">No tools match “{q}”.</p>}
       <p className="fine">All logos and names are trademarks of their respective owners.</p>
     </section>

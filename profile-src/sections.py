@@ -1,5 +1,12 @@
+"""Builds the other animated profile panels in ../assets/profile: about, skills, code, work, showcase, products, stack and
+contact (each a full-width SVG), and the six small "find me" cards (find-website, find-booking, find-assistant,
+find-instagram-kannada, find-instagram-global, find-company). hero.svg comes from hero.py.
+
+build.sh builds all of them. To rebuild some:  python3 profile-src/sections.py about stack     (names as above; `cards`
+is the six find-* cards). The text of each panel is written inside the function that draws it (the README's alt
+texts repeat it). Needs fonttools and brotli.
+"""
 import sys, os, json, base64
-import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 
@@ -8,6 +15,8 @@ X0, CONTENT = 64, 1072
 
 
 def wrap(text, max_px, size, k=0.53):
+    """Split `text` into lines that fit `max_px` at font size `size`. The SVG cannot measure text, so a character is taken
+    to be `size * k` px wide (about right for Inter)."""
     words, lines, cur = text.split(), [], ''
     for w in words:
         t = (cur + ' ' + w).strip()
@@ -20,15 +29,18 @@ def wrap(text, max_px, size, k=0.53):
 
 
 def tw(text, size, k=0.55):
+    """Estimated width in px of `text` at font size `size`, the same character-width guess that wrap() makes."""
     return len(text) * size * k
 
 
 def stag(i, base=.1, step=.08):
+    """style attribute that delays the entrance animation of item `i`: `base` seconds plus `step` seconds per item."""
     return f'style="animation-delay:{base + i * step:.2f}s"'
 
 
 # ---------------- About ----------------
 def about():
+    """About panel: the four headline numbers and six facts about Rakshith. Returns (Doc, file name)."""
     H = 730
     d = Doc(1200, H, 'About me — AI Generalist. Founder. 300+ AI tools hands-on, 91 premium tools, 20+ projects delivered, 3.2M+ Reel plays.')
     page(d, [(80, 120, 230, INDIGO, .22), (1150, 360, 230, ORANGE, .26), (600, 760, 220, BLUE, .10)])
@@ -61,6 +73,7 @@ def about():
 
 # ---------------- Skills ----------------
 def skills():
+    """Skills panel: three cards (UI Design, UX Design, Development) with six skills each. Returns (Doc, file name)."""
     H = 356
     d = Doc(1200, H, 'Skills — UI, UX and development, end to end: visual design, design systems, Figma, Framer, user flows, prototyping, React & TypeScript, Supabase, n8n automation, AI agents & voice.')
     page(d, [(1100, 80, 200, BLUE, .16), (120, 330, 200, PINK, .14)])
@@ -87,6 +100,7 @@ def skills():
 
 # ---------------- Code + terminal ----------------
 def code():
+    """rakshith.ts panel: the profile summary shown as code in an editor window. Returns (Doc, file name)."""
     H = 560
     d = Doc(1200, H, 'rakshith.ts — the short version, in code: Founder & CEO of MyDesignNexus; AI automation, AI calling agents and custom software; Hassan & Bengaluru; 300+ AI tools (91 premium); 20+ projects; available for work.')
     page(d, [(160, 80, 220, BLUE, .16), (1080, 480, 240, PINK, .16), (700, 40, 180, INDIGO, .12)])
@@ -171,6 +185,7 @@ def code():
 
 # ---------------- Work ----------------
 def work():
+    """"What I work on" panel: the six ways he helps businesses. Returns (Doc, file name)."""
     H = 610
     d = Doc(1200, H, 'What I work on — six ways I help businesses: AI Automation, AI Calling Agents, Web & App Development, Custom Software, AI Content Production and AI Education.')
     page(d, [(1120, 120, 230, BLUE, .24), (60, 460, 220, PINK, .18), (620, 600, 180, GREEN, .12)])
@@ -202,6 +217,7 @@ def work():
 
 # ---------------- Products ----------------
 def products():
+    """Products panel: ContentBrisk and Adsynthra. Returns (Doc, file name)."""
     H = 480
     d = Doc(1200, H, 'Our products — built by me: ContentBrisk, a content management system for creators and brands (launching soon), and Adsynthra, an AI-powered ad platform (coming soon).')
     page(d, [(1100, 60, 180, INDIGO, .12)])
@@ -232,6 +248,7 @@ def products():
 
 # ---------------- AI stack ----------------
 def stack():
+    """AI stack panel: the logos in input/logos.json, grouped by category with a count per category. Returns (Doc, file name)."""
     H = 516
     logos = json.load(open(os.path.join(INPUT, 'logos.json')))
     d = Doc(1200, H, 'My AI stack — 91 premium AI tools, used daily, sorted by what they do. Hands-on with 300+ AI tools in total.')
@@ -286,6 +303,8 @@ def stack():
 
 # ---------------- Contact ----------------
 def contact():
+    """Closing panel: "Building AI for India, from Karnataka.", the buttons "Book a free 1:1 call" and "Start a project", and the
+    reply-time line. Returns (Doc, file name)."""
     H = 440
     d = Doc(1200, H, 'Let’s build together — Building AI for India, from Karnataka. Automation, AI calling agents, apps or AI content: tell me what you’re building. Book a free 1:1 call or start a project.')
     page(d, [(160, 120, 230, PINK, .22), (1060, 120, 230, INDIGO, .22), (600, 470, 230, ORANGE, .20)])
@@ -307,6 +326,8 @@ def contact():
 
 # ---------------- Find-me cards ----------------
 def card(name, g, ic, label, value, cta='Open'):
+    """One 400x132 "find me" card: gradient `g` and icon `ic` badge, a small `label`, the `value` (a name or address) and a
+    call to action. Returns (Doc, 'find-<name>.svg')."""
     W, H = 400, 132
     d = Doc(W, H, f'{label}: {value}')
     page(d, [(360, 20, 110, GRADS[g][0], .16)], r=24)
@@ -322,6 +343,8 @@ def card(name, g, ic, label, value, cta='Open'):
 
 # ---------------- Showcase ----------------
 def showcase():
+    """Showcase panel: AI films and ad creatives (16:9) and AI avatar videos (9:16), from the images in input/showcase.
+    Returns (Doc, file name)."""
     H = 798
     d = Doc(1200, H, 'Showcase — featured productions crafted with AI: AI films and ad creatives in 16:9, and AI avatar videos in 9:16 for Reels and Shorts, from MDN Creatives.')
     page(d, [(120, 90, 220, BLUE, .14), (1120, 640, 240, PINK, .16)])
@@ -362,9 +385,12 @@ def showcase():
 
 
 if __name__ == '__main__':
-    import os
+    PANELS = ['about', 'skills', 'code', 'work', 'showcase', 'products', 'stack', 'contact', 'cards']
+    which = sys.argv[1:] or PANELS
+    unknown = [w for w in which if w not in PANELS]
+    if unknown:
+        sys.exit(f"Unknown panel: {', '.join(unknown)}. Choose from: {', '.join(PANELS)}")
     os.makedirs(OUT, exist_ok=True)
-    which = sys.argv[1:] or ['about', 'skills', 'code', 'work', 'showcase', 'products', 'stack', 'contact', 'cards']
     for w in which:
         if w == 'cards':
             for args in [('website', 'indigo', 'globe', 'Website', 'aiwithrakshith.tech', 'Visit the website'),

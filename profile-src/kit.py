@@ -209,8 +209,8 @@ def text_chars(svg):
 
 
 def finish(doc, path, extra_chars=''):
-    """Write `doc` to `path`, embedding only the fonts its text classes use and only the glyphs in its text plus `extra_chars`.
-    Returns the length of the SVG text (the build scripts print it in KB)."""
+    """Write `doc` to `path` as UTF-8, embedding only the fonts its text classes use and only the glyphs in its text plus
+    `extra_chars`. Returns the length of the SVG text (the build scripts print it in KB)."""
     raw = doc.render('')
     used = []
     weights = {'d': ['ID600', 'ID700'], 'b': ['IN400', 'IN500', 'IN600'], 'a': ['AN400'], 's': ['SE400'], 'm': ['JB400', 'JB500']}
@@ -221,5 +221,8 @@ def finish(doc, path, extra_chars=''):
             used.extend(ws)
     chars = ''.join(sorted(set(text_chars(raw) + extra_chars + ' ')))
     svg = doc.render(fonts_css(chars, used))
-    open(path, 'w').write(svg)
+    # UTF-8 is what an SVG without an XML declaration is read as. The platform default (cp1252 on Windows) wrote
+    # "’" and "·" as single bytes and stopped on "✓" and "→" after emptying the file.
+    with open(path, 'w', encoding='utf-8') as out:
+        out.write(svg)
     return len(svg)

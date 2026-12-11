@@ -112,7 +112,7 @@ function ControlCenter() {
     { key: 'secure', icon: 'fingerprint', label: 'Secure build', on: 'Enabled', off: 'Off', tone: '#0891b2' },
   ]
   return (
-    <div className="widget cc glass" aria-label="Control center">
+    <div className="widget cc glass" role="group" aria-label="Control center">
       {items.map(it => (
         <button
           key={it.key}
@@ -157,7 +157,7 @@ function Hero() {
 
         <div className="portfolio-word" aria-hidden="true">Portfolio</div>
 
-        <div className="disciplines" aria-label="Disciplines">
+        <div className="disciplines" role="group" aria-label="Disciplines">
           {profile.disciplines.map(d => <span key={d}>{d}</span>)}
         </div>
 
@@ -181,18 +181,18 @@ function Hero() {
       </div>
 
       <div className="side">
-        <div className="widget status glass" aria-label="Status">
+        <div className="widget status glass" role="group" aria-label="Status">
           <span className="sig" aria-hidden="true"><i /><i /><i /><i /></span>
           <MIcon name="wifi" size={18} />
           <span className="clock">{time} IST</span>
-          <span className="batt" aria-label="Battery full"><i /></span>
+          <span className="batt" aria-hidden="true"><i /></span>
         </div>
         <div className="widget weather glass">
           <MIcon name="night" size={54} label="Night sky" />
           <div><b>{greet}</b><small>Hassan &amp; Bengaluru</small></div>
         </div>
         <ControlCenter />
-        <a className="widget now glass" href="#work" aria-label="Now building ContentBrisk">
+        <a className="widget now glass" href="#work">
           <span className="now-top"><span>NOW BUILDING</span><span className="live"><i className="pulse" /> Launching soon</span></span>
           <b>CONTENTBRISK</b>
           <span className="bar" aria-hidden="true"><i /></span>

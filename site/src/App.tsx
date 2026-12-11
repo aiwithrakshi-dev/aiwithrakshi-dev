@@ -324,9 +324,9 @@ function Stack() {
           <span className="sr">Search tools</span>
           <input type="search" placeholder="Search tools…" value={q} onChange={e => setQ(e.target.value)} />
         </label>
-        <div className="cats" role="tablist" aria-label="Categories">
+        <div className="cats" role="group" aria-label="Categories">
           {cats.map(c => (
-            <button key={c} role="tab" aria-selected={cat === c} className={cat === c ? 'on' : ''} onClick={() => setCat(c)}>
+            <button key={c} aria-pressed={cat === c} className={cat === c ? 'on' : ''} onClick={() => setCat(c)}>
               {c} <small>{c === 'All' ? tools.length : tools.filter(t => t.c === c).length}</small>
             </button>
           ))}

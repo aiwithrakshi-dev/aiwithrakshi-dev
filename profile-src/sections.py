@@ -363,7 +363,7 @@ def showcase():
     rows = [('film', 'AI films & ad creatives', 'Cinematic AI storytelling and ad creatives in 16:9.', 'Project', 236, 320, 180, 18, 64),
             ('avatar', 'AI avatar videos', 'Vertical 9:16 AI presenter videos for brands, ready for Reels and Shorts.', 'Avatar', 478, 150, 266, 18, 52)]
     for r, (kind, title, sub, label, y, w, h, gap, dur) in enumerate(rows):
-        d.add(f'<g class="up" style="animation-delay:{.15 + r * .12:.2f}s"><text x="{X0}" y="{y - 20 if r == 0 else y - 20}" class="d" font-size="19" letter-spacing="-.4" fill="{INK}">{esc(title)}</text>',
+        d.add(f'<g class="up" style="animation-delay:{.15 + r * .12:.2f}s"><text x="{X0}" y="{y - 20}" class="d" font-size="19" letter-spacing="-.4" fill="{INK}">{esc(title)}</text>',
               f'<text x="{X0 + (tw(title, 19, .5) + 14)}" y="{y - 20}" class="b" font-size="13.5" fill="{MUTED}">{esc(sub)}</text></g>')
         span = 5 * (w + gap)
         d.css.append(f'.sh{r}{{animation:sh{r} {dur}s linear infinite}}@keyframes sh{r}{{from{{transform:translateX({0 if r == 0 else -span}px)}}to{{transform:translateX({-span if r == 0 else 0}px)}}}}')

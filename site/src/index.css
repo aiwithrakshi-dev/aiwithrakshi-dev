@@ -202,7 +202,7 @@ button { font: inherit; color: inherit; }
 .tool-name { font-weight: 700; font-size: 14px; }
 .tool-cat { font-size: 11px; color: var(--muted); }
 .empty { text-align: center; color: var(--muted); padding: 30px; }
-.fine { text-align: center; color: #5f6577; font-size: 12px; margin-top: 22px; }
+.fine { text-align: center; color: #7d8398; font-size: 12px; margin-top: 22px; }
 
 .collab { display: grid; grid-template-columns: 1.3fr .7fr; gap: 24px; align-items: center; padding: 36px; overflow: hidden;
   background: linear-gradient(140deg, rgba(124,58,237,.35), rgba(14,15,21,.9) 55%, rgba(34,211,238,.18)); }

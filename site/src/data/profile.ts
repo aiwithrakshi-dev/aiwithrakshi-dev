@@ -33,7 +33,10 @@ export const profile = {
   motto: 'Building AI for India, from Karnataka.',
 }
 
-export const areas = [
+/** Names of the icons in public/icons/*.svg; App.tsx's MIcon loads icons/<name>.svg. */
+export type IconName = 'ai' | 'bell' | 'bot' | 'fingerprint' | 'night' | 'wifi'
+
+export const areas: { icon: IconName; title: string; text: string; accent: string }[] = [
   { icon: 'bot', title: 'AI Automation', text: 'Workflow automation and business systems for SMEs', accent: '#c084fc' },
   { icon: 'bell', title: 'AI Calling Agents', text: 'Voice agents for sales, support and lead handling', accent: '#34d399' },
   { icon: 'wifi', title: 'Web & App Development', text: 'Websites, PWAs and mobile apps', accent: '#22d3ee' },

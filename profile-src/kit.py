@@ -84,6 +84,7 @@ class Doc:
     """Collects defs (gradients, filters) and body markup for one SVG."""
 
     def __init__(self, w, h, label):
+        """An empty SVG `w` x `h` units in size. `label` is its text alternative: it becomes both the aria-label and the <title>."""
         self.w, self.h, self.label = w, h, label
         self.defs, self.body, self.css = [], [], []
         self.grad_ids = set()

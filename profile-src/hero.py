@@ -81,6 +81,8 @@ d.add(f'<g class="up" style="animation-delay:.08s">', d.glass(RX, RY, RW, RH, r=
 cx = RX + RW / 2
 d.add(f'<text x="{cx}" y="{RY + 46}" text-anchor="middle" class="d hop" font-size="19" letter-spacing="-.5" fill="{INK}">Aa</text>')
 def rail_icon(name, y, delay, extra=''):
+    """<g> with the outline icon ICONS[name] at 22 px, centred on the rail at height `y`. Each of its paths draws in from `delay`
+    seconds on, 0.07 s after the one before; `extra` is more markup (an animated highlight) placed inside the same <g>."""
     k = 22 / 24
     paths = ''.join(f'<path pathLength="1" class="dr" style="animation-delay:{delay + .07 * i:.2f}s" d="{p}"/>' for i, p in enumerate(ICONS[name]))
     return f'<g transform="translate({cx - 11} {y}) scale({k:.4f})" fill="none" stroke="{INK}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">{paths}{extra}</g>'

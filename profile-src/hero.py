@@ -13,9 +13,16 @@ W, H = 1200, 676
 d = Doc(W, H, "Rakshith — Founder & CEO, MyDesignNexus · AI Generalist. I help businesses put AI to work: automation, AI calling agents, custom software and AI-produced content. Hassan & Bengaluru, Karnataka, India. Book a free 1:1 call.")
 page(d, [(250, 150, 230, INDIGO, .26), (640, 40, 210, BLUE, .28), (1130, 430, 230, PINK, .20), (40, 470, 210, ORANGE, .30), (900, 620, 160, BLUE, .14)])
 
-avatar = base64.b64encode(open(os.path.join(INPUT, 'avatar_2x.webp'), 'rb').read()).decode()
-pfp = base64.b64encode(open(os.path.join(INPUT, 'pfp_2x.webp'), 'rb').read()).decode()
-logo_d = re.search(r' d="([^"]+)"', open(os.path.join(INPUT, 'logo.svg')).read()).group(1)
+
+def read_input(name, mode='rb'):
+    """The contents of input/<name>, closed again at once: bytes by default, or text as UTF-8 for mode 'r'."""
+    with open(os.path.join(INPUT, name), mode, **({} if 'b' in mode else {'encoding': 'utf-8'})) as f:
+        return f.read()
+
+
+avatar = base64.b64encode(read_input('avatar_2x.webp')).decode()
+pfp = base64.b64encode(read_input('pfp_2x.webp')).decode()
+logo_d = re.search(r' d="([^"]+)"', read_input('logo.svg', 'r')).group(1)
 
 d.css.append(
     # rail icons: draw in, then a gentle wave of icon "actions" every 8 s

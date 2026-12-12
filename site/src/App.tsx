@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { profile, areas, products, process } from './data/profile'
 type Tool = { n: string; d: string; c: string; l?: string; b?: string }
 const BASE = import.meta.env.BASE_URL
+const THIS_YEAR = new Date().getFullYear()   // the footer's © year, read once when the page loads
 
 /* Icons from Magnific stock, drawn as a mask so they take the text colour */
 function MIcon({ name, size = 22, label }: { name: string; size?: number; label?: string }) {
@@ -41,11 +42,11 @@ function useClock() {
 function CountUp({ to, suffix = '', decimals = 0 }: { to: number; suffix?: string; decimals?: number }) {
   const [v, setV] = useState(0)
   const ref = useRef<HTMLSpanElement>(null)
+  // With reduced motion the final number is shown straight away: no animation, and no state update inside the effect
+  const [reduce] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   useEffect(() => {
     const el = ref.current
-    if (!el) return
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduce) { setV(to); return }
+    if (!el || reduce) return
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return
       io.disconnect()
@@ -59,8 +60,8 @@ function CountUp({ to, suffix = '', decimals = 0 }: { to: number; suffix?: strin
     }, { threshold: 0.6 })
     io.observe(el)
     return () => io.disconnect()
-  }, [to])
-  return <span ref={ref}>{v.toFixed(decimals)}{suffix}</span>
+  }, [to, reduce])
+  return <span ref={ref}>{(reduce ? to : v).toFixed(decimals)}{suffix}</span>
 }
 
 const NAV = [
@@ -374,7 +375,7 @@ function Contact() {
       <footer className="foot glass">
         <span className="fp"><MIcon name="fingerprint" size={26} /></span>
         <p>{profile.motto.toUpperCase()}</p>
-        <span className="copy">© {new Date().getFullYear()} {profile.name} · MyDesignNexus</span>
+        <span className="copy">© {THIS_YEAR} {profile.name} · MyDesignNexus</span>
       </footer>
     </section>
   )

@@ -250,7 +250,7 @@ def products():
 def stack():
     """AI stack panel: the logos in input/logos.json, grouped by category with a count per category. Returns (Doc, file name)."""
     H = 516
-    logos = json.load(open(os.path.join(INPUT, 'logos.json')))
+    with open(os.path.join(INPUT, 'logos.json'), encoding='utf-8') as f: logos = json.load(f)
     d = Doc(1200, H, 'My AI stack — 91 premium AI tools, used daily, sorted by what they do. Hands-on with 300+ AI tools in total.')
     page(d, [(80, 100, 220, ORANGE, .20), (1150, 420, 240, BLUE, .20)])
     d.add(f'<g class="up">{eyebrow(X0, 70, "My AI stack")}{heading(X0, 126, "91 premium AI tools, ", "used daily.", 50)}',
@@ -353,7 +353,7 @@ def showcase():
     sdir = os.path.join(INPUT, 'showcase')
     for kind, n in (('film', 5), ('avatar', 5)):
         for i in range(1, n + 1):
-            b = base64.b64encode(open(os.path.join(sdir, f'{kind}{i}.webp'), 'rb').read()).decode()
+            with open(os.path.join(sdir, f'{kind}{i}.webp'), 'rb') as f: b = base64.b64encode(f.read()).decode()
             w, h = (320, 180) if kind == 'film' else (150, 266)
             d.defs.append(f'<image id="{kind}{i}" href="data:image/webp;base64,{b}" width="{w}" height="{h}" preserveAspectRatio="xMidYMid slice"/>')
     d.defs.append('<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".62"/></linearGradient>')

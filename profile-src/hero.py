@@ -4,6 +4,7 @@ bar and rail of icons, the hero card with his avatar and name, and the "Book a 1
 build.sh runs it; to rebuild only this panel: python3 profile-src/hero.py (needs fonttools and brotli).
 It reads the avatar, profile picture and logo from input/ and the shared drawing helpers from kit.py, and has no options.
 """
+from __future__ import annotations
 import sys, re, base64
 import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -14,7 +15,7 @@ d = Doc(W, H, "Rakshith — Founder & CEO, MyDesignNexus · AI Generalist. I hel
 page(d, [(250, 150, 230, INDIGO, .26), (640, 40, 210, BLUE, .28), (1130, 430, 230, PINK, .20), (40, 470, 210, ORANGE, .30), (900, 620, 160, BLUE, .14)])
 
 
-def read_input(name, mode='rb'):
+def read_input(name: str, mode: str = 'rb') -> bytes | str:
     """The contents of input/<name>, closed again at once: bytes by default, or text as UTF-8 for mode 'r'."""
     with open(os.path.join(INPUT, name), mode, **({} if 'b' in mode else {'encoding': 'utf-8'})) as f:
         return f.read()
@@ -80,7 +81,7 @@ RX, RY, RW, RH = 28, 108, 56, H - 132
 d.add(f'<g class="up" style="animation-delay:.08s">', d.glass(RX, RY, RW, RH, r=28, op=.7))
 cx = RX + RW / 2
 d.add(f'<text x="{cx}" y="{RY + 46}" text-anchor="middle" class="d hop" font-size="19" letter-spacing="-.5" fill="{INK}">Aa</text>')
-def rail_icon(name, y, delay, extra=''):
+def rail_icon(name: str, y: float, delay: float, extra: str = '') -> str:
     """<g> with the outline icon ICONS[name] at 22 px, centred on the rail at height `y`. Each of its paths draws in from `delay`
     seconds on, 0.07 s after the one before; `extra` is more markup (an animated highlight) placed inside the same <g>."""
     k = 22 / 24

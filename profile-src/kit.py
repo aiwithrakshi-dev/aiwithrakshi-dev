@@ -1,5 +1,7 @@
 """Shared building blocks for the profile SVGs: theme tokens, fonts, icons, cards."""
+from __future__ import annotations
 import base64, io, re, html
+from collections.abc import Iterable
 from fontTools import subset as ftsubset
 from fontTools.ttLib import TTFont
 
@@ -65,12 +67,12 @@ ICONS = {
 }
 
 
-def esc(s):
+def esc(s: str) -> str:
     """`s` escaped for SVG text and attribute values (quotes included)."""
     return html.escape(s, quote=True)
 
 
-def icon(name, x, y, size=24, color='#fff', sw=1.9, cls='', extra=''):
+def icon(name: str, x: float, y: float, size: float = 24, color: str = '#fff', sw: float = 1.9, cls: str = '', extra: str = '') -> str:
     """<g> with the outline icon ICONS[name] (drawn on a 24-unit grid) at (x, y), `size` px wide, stroked `sw` px in `color`.
     `cls` is an optional CSS class and `extra` more attributes for the <g>."""
     k = size / 24
@@ -83,19 +85,19 @@ def icon(name, x, y, size=24, color='#fff', sw=1.9, cls='', extra=''):
 class Doc:
     """Collects defs (gradients, filters) and body markup for one SVG."""
 
-    def __init__(self, w, h, label):
+    def __init__(self, w: int, h: int, label: str) -> None:
         """An empty SVG `w` x `h` units in size. `label` is its text alternative: it becomes both the aria-label and the <title>."""
         self.w, self.h, self.label = w, h, label
         self.defs, self.body, self.css = [], [], []
         self.grad_ids = set()
         self.uid = 0
 
-    def nid(self, p='i'):
+    def nid(self, p: str = 'i') -> str:
         """A new element id, prefix `p` plus a counter, for gradients and clip paths that are unique within this SVG."""
         self.uid += 1
         return f'{p}{self.uid}'
 
-    def grad(self, key, angle='135'):
+    def grad(self, key: str, angle: str = '135') -> str:
         """url(#id) of the linear gradient GRADS[key], added to defs the first time it is asked for.
         `angle` is '135' (corner to corner), '90' (left to right) or anything else (top to bottom)."""
         gid = f'g_{key}_{angle}'
@@ -108,11 +110,11 @@ class Doc:
             self.defs.append(f'<linearGradient id="{gid}" x1="0" y1="0" x2="{x2}" y2="{y2}">{st}</linearGradient>')
         return f'url(#{gid})'
 
-    def add(self, *parts):
+    def add(self, *parts: str) -> None:
         """Append markup strings to the body, in drawing order (later ones are painted on top)."""
         self.body.extend(parts)
 
-    def badge(self, x, y, size, grad, ic, r=None, cls=''):
+    def badge(self, x: float, y: float, size: float, grad: str, ic: str, r: float | None = None, cls: str = '') -> str:
         """Rounded square filled with the gradient `grad` and a white icon `ic` (52% of `size`); `r` defaults to 30% of `size`.
         Returns markup; it is not added to the body."""
         r = r if r is not None else size * 0.3
@@ -121,14 +123,14 @@ class Doc:
                 f'<rect x="{x + .5}" y="{y + .5}" width="{size - 1}" height="{size - 1}" rx="{r - .5}" fill="none" stroke="#fff" stroke-opacity=".28"/>'
                 f'{icon(ic, x + (size - isz) / 2, y + (size - isz) / 2, isz, "#fff", 2.0)}</g>')
 
-    def glass(self, x, y, w, h, r=28, op=.72, shadow=True, stroke=.9):
+    def glass(self, x: float, y: float, w: float, h: float, r: float = 28, op: float = .72, shadow: bool = True, stroke: float = .9) -> str:
         """Frosted white card (fill opacity `op`, white outline opacity `stroke`) with a faint ink edge; `shadow=False` leaves out
         the drop shadow. Returns markup; it is not added to the body."""
         f = ' filter="url(#sh)"' if shadow else ''
         return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="#fff" fill-opacity="{op}" stroke="#fff" stroke-opacity="{stroke}"{f}/>'
                 f'<rect x="{x + .5}" y="{y + .5}" width="{w - 1}" height="{h - 1}" rx="{r - .5}" fill="none" stroke="{INK}" stroke-opacity=".05"/>')
 
-    def render(self, fonts_css):
+    def render(self, fonts_css: str) -> str:
         """The SVG text: shared filters (#sh shadow, #blur, #blur2), the @font-face CSS passed in, the shared text and animation
         classes, this document's own css, then defs and body. All animation is switched off for prefers-reduced-motion."""
         base = ('<filter id="sh" x="-20%" y="-20%" width="140%" height="170%"><feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#0F172A" flood-opacity=".09"/>'
@@ -158,7 +160,7 @@ class Doc:
                 f'{"".join(self.body)}</svg>')
 
 
-def page(doc, blobs, r=28, bg='#FFFFFF'):
+def page(doc: Doc, blobs: Iterable[tuple[float, float, float, str, float]], r: float = 28, bg: str = '#FFFFFF') -> str:
     """Rounded white page with soft, drifting colour blobs (the site's background glow)."""
     cid = doc.nid('pg')
     doc.defs.append(f'<clipPath id="{cid}"><rect width="{doc.w}" height="{doc.h}" rx="{r}"/></clipPath>')
@@ -169,19 +171,19 @@ def page(doc, blobs, r=28, bg='#FFFFFF'):
     return cid
 
 
-def eyebrow(x, y, text, color=MUTED, anchor='start', size=12):
+def eyebrow(x: float, y: float, text: str, color: str = MUTED, anchor: str = 'start', size: float = 12) -> str:
     """Small upper-case label in Inter 600 with wide letter spacing, returned as markup."""
     return (f'<text x="{x}" y="{y}" class="b" font-weight="600" font-size="{size}" letter-spacing="1.7" fill="{color}" '
             f'text-anchor="{anchor}">{esc(text.upper())}</text>')
 
 
-def heading(x, y, plain, serif, size=48, anchor='start', serif_color=BLUE):
+def heading(x: float, y: float, plain: str, serif: str, size: float = 48, anchor: str = 'start', serif_color: str = BLUE) -> str:
     """Inter Display heading with an Instrument Serif italic accent, like the site."""
     return (f'<text x="{x}" y="{y}" class="d" font-size="{size}" letter-spacing="{-0.04 * size:.2f}" fill="{INK}" text-anchor="{anchor}">'
             f'{esc(plain)}<tspan class="s" font-size="{size * 1.04:.1f}" letter-spacing="{-0.01 * size:.2f}" fill="{serif_color}">{esc(serif)}</tspan></text>')
 
 
-def fonts_css(chars, needed):
+def fonts_css(chars: str, needed: Iterable[str]) -> str:
     """@font-face rules for the FONT_FILES keys in `needed`, each font cut down to the characters in `chars` and embedded as
     base64 woff2, so the SVG shows its fonts without loading anything. The bytes differ from run to run."""
     out = []
@@ -204,12 +206,12 @@ def fonts_css(chars, needed):
     return ''.join(out)
 
 
-def text_chars(svg):
+def text_chars(svg: str) -> str:
     """Every character shown as text in the SVG markup (the text between tags, unescaped): the glyphs the fonts must keep."""
     return html.unescape(''.join(re.findall(r'>([^<>]+)<', svg)))
 
 
-def finish(doc, path, extra_chars=''):
+def finish(doc: Doc, path: str, extra_chars: str = '') -> int:
     """Write `doc` to `path` as UTF-8, embedding only the fonts its text classes use and only the glyphs in its text plus
     `extra_chars`. Returns the length of the SVG text (the build scripts print it in KB)."""
     raw = doc.render('')

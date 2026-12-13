@@ -6,6 +6,7 @@ build.sh builds all of them. To rebuild some:  python3 profile-src/sections.py a
 is the six find-* cards). The text of each panel is written inside the function that draws it (the README's alt
 texts repeat it). Needs fonttools and brotli.
 """
+from __future__ import annotations
 import sys, os, json, base64
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
@@ -14,7 +15,7 @@ OUT = OUT_DIR + os.sep
 X0, CONTENT = 64, 1072
 
 
-def wrap(text, max_px, size, k=0.53):
+def wrap(text: str, max_px: float, size: float, k: float = 0.53) -> list[str]:
     """Split `text` into lines that fit `max_px` at font size `size`. The SVG cannot measure text, so a character is taken
     to be `size * k` px wide (about right for Inter)."""
     words, lines, cur = text.split(), [], ''
@@ -28,18 +29,18 @@ def wrap(text, max_px, size, k=0.53):
     return lines
 
 
-def tw(text, size, k=0.55):
+def tw(text: str, size: float, k: float = 0.55) -> float:
     """Estimated width in px of `text` at font size `size`, the same character-width guess that wrap() makes."""
     return len(text) * size * k
 
 
-def stag(i, base=.1, step=.08):
+def stag(i: int, base: float = .1, step: float = .08) -> str:
     """style attribute that delays the entrance animation of item `i`: `base` seconds plus `step` seconds per item."""
     return f'style="animation-delay:{base + i * step:.2f}s"'
 
 
 # ---------------- About ----------------
-def about():
+def about() -> tuple[Doc, str]:
     """About panel: the four headline numbers and six facts about Rakshith. Returns (Doc, file name)."""
     H = 730
     d = Doc(1200, H, 'About me — AI Generalist. Founder. 300+ AI tools hands-on, 91 premium tools, 20+ projects delivered, 3.2M+ Reel plays.')
@@ -72,7 +73,7 @@ def about():
 
 
 # ---------------- Skills ----------------
-def skills():
+def skills() -> tuple[Doc, str]:
     """Skills panel: three cards (UI Design, UX Design, Development) with six skills each. Returns (Doc, file name)."""
     H = 356
     d = Doc(1200, H, 'Skills — UI, UX and development, end to end: visual design, design systems, Figma, Framer, user flows, prototyping, React & TypeScript, Supabase, n8n automation, AI agents & voice.')
@@ -99,7 +100,7 @@ def skills():
 
 
 # ---------------- Code + terminal ----------------
-def code():
+def code() -> tuple[Doc, str]:
     """rakshith.ts panel: the profile summary shown as code in an editor window. Returns (Doc, file name)."""
     H = 560
     d = Doc(1200, H, 'rakshith.ts — the short version, in code: Founder & CEO of MyDesignNexus; AI automation, AI calling agents and custom software; Hassan & Bengaluru; 300+ AI tools (91 premium); 20+ projects; available for work.')
@@ -184,7 +185,7 @@ def code():
 
 
 # ---------------- Work ----------------
-def work():
+def work() -> tuple[Doc, str]:
     """"What I work on" panel: the six ways he helps businesses. Returns (Doc, file name)."""
     H = 610
     d = Doc(1200, H, 'What I work on — six ways I help businesses: AI Automation, AI Calling Agents, Web & App Development, Custom Software, AI Content Production and AI Education.')
@@ -216,7 +217,7 @@ def work():
 
 
 # ---------------- Products ----------------
-def products():
+def products() -> tuple[Doc, str]:
     """Products panel: ContentBrisk and Adsynthra. Returns (Doc, file name)."""
     H = 480
     d = Doc(1200, H, 'Our products — built by me: ContentBrisk, a content management system for creators and brands (launching soon), and Adsynthra, an AI-powered ad platform (coming soon).')
@@ -247,7 +248,7 @@ def products():
 
 
 # ---------------- AI stack ----------------
-def stack():
+def stack() -> tuple[Doc, str]:
     """AI stack panel: the logos in input/logos.json, grouped by category with a count per category. Returns (Doc, file name)."""
     H = 516
     with open(os.path.join(INPUT, 'logos.json'), encoding='utf-8') as f: logos = json.load(f)
@@ -302,7 +303,7 @@ def stack():
 
 
 # ---------------- Contact ----------------
-def contact():
+def contact() -> tuple[Doc, str]:
     """Closing panel: "Building AI for India, from Karnataka.", the buttons "Book a free 1:1 call" and "Start a project", and the
     reply-time line. Returns (Doc, file name)."""
     H = 440
@@ -325,7 +326,7 @@ def contact():
 
 
 # ---------------- Find-me cards ----------------
-def card(name, g, ic, label, value, cta='Open'):
+def card(name: str, g: str, ic: str, label: str, value: str, cta: str = 'Open') -> tuple[Doc, str]:
     """One 400x132 "find me" card: gradient `g` and icon `ic` badge, a small `label`, the `value` (a name or address) and a
     call to action. Returns (Doc, 'find-<name>.svg')."""
     W, H = 400, 132
@@ -342,7 +343,7 @@ def card(name, g, ic, label, value, cta='Open'):
 
 
 # ---------------- Showcase ----------------
-def showcase():
+def showcase() -> tuple[Doc, str]:
     """Showcase panel: AI films and ad creatives (16:9) and AI avatar videos (9:16), from the images in input/showcase.
     Returns (Doc, file name)."""
     H = 798

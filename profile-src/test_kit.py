@@ -1,0 +1,153 @@
+"""Tests for the SVG building blocks in kit.py: icon(), Doc (ids, gradients, render), eyebrow() / heading() and finish().
+
+Run from the repository root (or from profile-src/):
+
+    python3 -m unittest discover -s profile-src -v
+
+Every file is written to a temporary folder; assets/profile/ is never touched. They need fonttools and brotli (the build's
+own requirements, see build.sh); without them the tests are skipped.
+"""
+import os
+import re
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    import kit
+except ImportError as err:  # fonttools / brotli missing: the same pip install build.sh asks for
+    raise unittest.SkipTest(f'profile-src needs fonttools and brotli ({err})')
+
+
+class Icon(unittest.TestCase):
+    def test_icon_scales_the_24_unit_grid_and_keeps_the_stroke_width_in_pixels(self):
+        svg = kit.icon('check', 10, 20, size=48, color='#123456', sw=2)
+        self.assertIn('transform="translate(10.00 20.00) scale(2.0000)"', svg)
+        self.assertIn('stroke="#123456"', svg)
+        self.assertIn('stroke-width="1.00"', svg)  # 2 px on screen = 1 unit before the 2x scale
+
+    def test_icon_has_one_path_per_entry_of_the_icon_table(self):
+        for name, paths in kit.ICONS.items():
+            self.assertEqual(kit.icon(name, 0, 0).count('<path '), len(paths), name)
+
+    def test_icon_class_and_extra_attributes_are_optional(self):
+        self.assertNotIn('class=', kit.icon('check', 0, 0))
+        svg = kit.icon('check', 0, 0, cls='pulse', extra='opacity=".5"')
+        self.assertTrue(svg.startswith('<g class="pulse" '))
+        self.assertIn('opacity=".5">', svg)
+
+    def test_an_unknown_icon_name_is_a_key_error(self):
+        with self.assertRaises(KeyError):
+            kit.icon('no-such-icon', 0, 0)
+
+
+class DocParts(unittest.TestCase):
+    def test_nid_counts_up_per_document(self):
+        doc = kit.Doc(100, 50, 'x')
+        self.assertEqual([doc.nid(), doc.nid('pg'), doc.nid()], ['i1', 'pg2', 'i3'])
+        self.assertEqual(kit.Doc(1, 1, 'y').nid(), 'i1')
+
+    def test_grad_adds_each_gradient_once_and_returns_a_url(self):
+        doc = kit.Doc(100, 50, 'x')
+        self.assertEqual(doc.grad('blue'), 'url(#g_blue_135)')
+        self.assertEqual(doc.grad('blue'), 'url(#g_blue_135)')
+        doc.grad('blue', '90')
+        self.assertEqual(len(doc.defs), 2)  # the 135 and the 90 version of "blue"; the repeat added nothing
+
+    def test_grad_direction_follows_the_angle(self):
+        doc = kit.Doc(1, 1, 'x')
+        doc.grad('blue', '135')
+        doc.grad('blue', '90')
+        doc.grad('blue', '0')
+        corners = [re.search(r'x2="(\d)" y2="(\d)"', d).groups() for d in doc.defs]
+        self.assertEqual(corners, [('1', '1'), ('1', '0'), ('0', '1')])
+
+    def test_grad_stops_are_spread_evenly(self):
+        doc = kit.Doc(1, 1, 'x')
+        doc.grad('insta')  # three colours
+        self.assertEqual(re.findall(r'offset="([\d.]+)"', doc.defs[0]), ['0.00', '0.50', '1.00'])
+
+    def test_add_keeps_the_drawing_order(self):
+        doc = kit.Doc(1, 1, 'x')
+        doc.add('<a/>', '<b/>')
+        doc.add('<c/>')
+        self.assertEqual(doc.body, ['<a/>', '<b/>', '<c/>'])
+
+    def test_badge_and_glass_return_markup_without_adding_it_to_the_body(self):
+        doc = kit.Doc(1, 1, 'x')
+        self.assertIn('<rect', doc.badge(0, 0, 40, 'violet', 'check'))
+        self.assertIn('filter="url(#sh)"', doc.glass(0, 0, 10, 10))
+        self.assertNotIn('filter=', doc.glass(0, 0, 10, 10, shadow=False))
+        self.assertEqual(doc.body, [])
+
+
+class Render(unittest.TestCase):
+    def test_render_is_an_svg_with_the_label_as_title_and_aria_label(self):
+        svg = kit.Doc(640, 320, 'Tom & "Jerry" <3').render('')
+        self.assertTrue(svg.startswith('<svg xmlns="http://www.w3.org/2000/svg"'))
+        self.assertIn('width="640" height="320" viewBox="0 0 640 320" role="img"', svg)
+        self.assertIn('aria-label="Tom &amp; &quot;Jerry&quot; &lt;3"', svg)
+        self.assertIn('<title>Tom &amp; &quot;Jerry&quot; &lt;3</title>', svg)
+
+    def test_render_switches_animation_off_for_reduced_motion_after_the_documents_own_css(self):
+        doc = kit.Doc(1, 1, 'x')
+        doc.css.append('.mine{animation:none}')
+        svg = doc.render('@font-face{}')
+        self.assertLess(svg.index('@font-face{}'), svg.index('.mine{'))
+        self.assertLess(svg.index('.mine{'), svg.index('@media (prefers-reduced-motion:reduce)'))
+
+    def test_render_puts_defs_before_the_body(self):
+        doc = kit.Doc(1, 1, 'x')
+        doc.grad('blue')
+        doc.add('<rect id="body-marker"/>')
+        svg = doc.render('')
+        self.assertLess(svg.index('<linearGradient'), svg.index('body-marker'))
+        self.assertTrue(svg.endswith('</svg>'))
+
+
+class TextMarkup(unittest.TestCase):
+    def test_eyebrow_is_upper_case_and_escaped(self):
+        svg = kit.eyebrow(5, 6, 'AI & film', anchor='middle')
+        self.assertIn('>AI &amp; FILM</text>', svg)
+        self.assertIn('text-anchor="middle"', svg)
+
+    def test_heading_escapes_both_parts_and_sets_the_serif_accent_a_little_larger(self):
+        svg = kit.heading(0, 0, 'A <b>', 'c & d', size=50)
+        self.assertIn('A &lt;b&gt;<tspan', svg)
+        self.assertIn('>c &amp; d</tspan>', svg)
+        self.assertIn('letter-spacing="-2.00"', svg)  # -0.04 x size
+        self.assertIn('font-size="52.0"', svg)  # 1.04 x size, for the italic serif
+
+
+class Finish(unittest.TestCase):
+    def test_finish_writes_utf8_so_the_symbols_survive_on_any_platform_default(self):
+        # kit.finish used to rely on the platform's default encoding: on Windows (cp1252) it wrote a curly apostrophe and a
+        # middle dot as single bytes and stopped on the check mark and the arrow after emptying the file.
+        doc = kit.Doc(300, 100, 'symbols')
+        doc.add('<text x="0" y="20" class="b">It’s ✓ done · next →</text>')
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, 'out.svg')
+            size = kit.finish(doc, path)
+            with open(path, 'rb') as f:
+                raw = f.read()
+        text = raw.decode('utf-8')  # raises if any byte is not UTF-8
+        self.assertIn('It’s ✓ done · next →', text)
+        self.assertEqual(size, len(text))  # the return value is the number of characters, not bytes
+        self.assertGreater(len(raw), len(text))  # so the multi-byte symbols really were written as UTF-8
+
+    def test_finish_embeds_only_the_fonts_the_text_classes_use(self):
+        doc = kit.Doc(300, 100, 'one font')
+        doc.add('<text x="0" y="20" class="b">Hello</text>')
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, 'out.svg')
+            kit.finish(doc, path)
+            with open(path, encoding='utf-8') as f:
+                svg = f.read()
+        families = re.findall(r'@font-face\{font-family:(\w+);', svg)
+        self.assertEqual(sorted(set(families)), ['IN'])  # Inter only: no Anton, serif, mono or Inter Display
+        self.assertEqual(len(families), 3)  # Inter 400, 500 and 600
+
+
+if __name__ == '__main__':
+    unittest.main()

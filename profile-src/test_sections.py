@@ -1,0 +1,102 @@
+"""Checks on the panels that sections.py draws: each one builds, is well-formed XML, has working internal references and
+points at an SVG that is committed in assets/profile/.
+
+Run from the repository root (or from profile-src/):
+
+    python3 -m unittest discover -s profile-src -v
+
+The panels are built in memory with Doc.render(''), so no fonts are embedded and no file is written; assets/profile/ is only
+looked at, never changed. They need fonttools and brotli (see build.sh); without them the tests are skipped.
+"""
+import json
+import os
+import re
+import sys
+import unittest
+import xml.etree.ElementTree as ET
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    import kit
+    import sections
+except ImportError as err:  # fonttools / brotli missing: the same pip install build.sh asks for
+    raise unittest.SkipTest(f'profile-src needs fonttools and brotli ({err})')
+
+PANELS = ('about', 'skills', 'code', 'work', 'products', 'stack', 'contact', 'showcase')
+CARD = ('website', 'indigo', 'globe', 'Website', 'aiwithrakshith.tech', 'Visit the website')
+COMMITTED = os.path.join(kit.HERE, '..', 'assets', 'profile')
+
+
+def built():
+    """(label for the failure message, Doc, file name) for every panel and one card."""
+    for name in PANELS:
+        doc, file = getattr(sections, name)()
+        yield name, doc, file
+    doc, file = sections.card(*CARD)
+    yield 'card', doc, file
+
+
+class EveryPanel(unittest.TestCase):
+    def test_each_panel_returns_a_doc_and_an_svg_file_name_that_is_committed(self):
+        for name, doc, file in built():
+            with self.subTest(panel=name):
+                self.assertIsInstance(doc, kit.Doc)
+                self.assertTrue(file.endswith('.svg'), file)
+                self.assertTrue(os.path.isfile(os.path.join(COMMITTED, file)), f'assets/profile/{file} is not committed')
+
+    def test_each_panel_is_well_formed_xml_with_a_text_alternative(self):
+        for name, doc, _ in built():
+            with self.subTest(panel=name):
+                root = ET.fromstring(doc.render(''))  # raises on an unescaped & or an unclosed tag
+                self.assertEqual(root.tag, '{http://www.w3.org/2000/svg}svg')
+                self.assertEqual(root.get('role'), 'img')
+                self.assertGreater(len(root.get('aria-label', '').strip()), 10)
+
+    def test_ids_are_unique_and_every_reference_to_one_exists(self):
+        for name, doc, _ in built():
+            svg = doc.render('')
+            ids = re.findall(r'\bid="([^"]+)"', svg)
+            refs = set(re.findall(r'url\(#([^)]+)\)', svg)) | set(re.findall(r'\bhref="#([^"]+)"', svg))
+            with self.subTest(panel=name):
+                self.assertEqual(sorted({i for i in ids if ids.count(i) > 1}), [], 'ids used twice')
+                self.assertEqual(sorted(r for r in refs if r not in ids), [], 'references to ids that do not exist')
+
+    def test_nothing_is_loaded_from_outside_the_file(self):
+        # An SVG shown through <img> in the README cannot fetch anything anyway; a link or image that tried would show nothing.
+        for name, doc, _ in built():
+            svg = doc.render('')
+            with self.subTest(panel=name):
+                for value in re.findall(r'\b(?:xlink:)?(?:href|src)="([^"]*)"', svg):
+                    self.assertTrue(value.startswith(('#', 'data:image/')), value[:40])
+                self.assertNotRegex(svg, r'url\((?!#)')
+
+    def test_the_panel_sizes_are_the_1200_wide_cards_the_readme_expects(self):
+        for name, doc, _ in built():
+            if name != 'card':
+                with self.subTest(panel=name):
+                    self.assertEqual(doc.w, 1200)
+                    self.assertGreater(doc.h, 300)
+
+
+class Stack(unittest.TestCase):
+    def test_the_premium_tool_count_in_the_heading_is_the_number_of_logos(self):
+        with open(os.path.join(kit.INPUT, 'logos.json'), encoding='utf-8') as f:
+            logos = json.load(f)
+        doc, _ = sections.stack()
+        svg = doc.render('')
+        self.assertIn(f'{len(logos)} premium AI tools', doc.label)  # the text alternative (aria-label and <title>)
+        shown = re.search(r'>(\d+) premium AI tools, <tspan', svg)  # the heading people see
+        self.assertIsNotNone(shown, 'the heading no longer reads "<n> premium AI tools, ..."')
+        self.assertEqual(int(shown.group(1)), len(logos))
+        self.assertEqual(len(re.findall(r'<image ', svg)), len(logos))  # one logo drawn per entry
+
+
+class Card(unittest.TestCase):
+    def test_a_card_is_saved_as_find_followed_by_its_name_and_labelled_with_its_value(self):
+        doc, file = sections.card(*CARD)
+        self.assertEqual(file, 'find-website.svg')
+        self.assertEqual(doc.label, 'Website: aiwithrakshith.tech')
+
+
+if __name__ == '__main__':
+    unittest.main()

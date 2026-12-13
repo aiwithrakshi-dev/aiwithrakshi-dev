@@ -384,7 +384,10 @@ function Contact() {
 /* Jump to #section links (e.g. from the README) once the page has rendered */
 function useHashJump() {
   useEffect(() => {
-    const id = decodeURIComponent(window.location.hash.slice(1))
+    let id = window.location.hash.slice(1)
+    // A hash that is not valid percent-encoding ("#%") makes decodeURIComponent throw, and the error in this effect
+    // unmounted the whole page (blank screen). Look the id up as typed instead.
+    try { id = decodeURIComponent(id) } catch { /* use the hash as it is */ }
     if (!id) return
     const t = window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'auto', block: 'start' }), 60)
     return () => window.clearTimeout(t)

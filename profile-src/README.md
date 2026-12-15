@@ -1,0 +1,53 @@
+# profile-src
+
+The sources of the animated SVG panels in [`assets/profile/`](../assets/profile/), the ones shown on the profile
+[README](../README.md). The SVGs are generated: change the Python here and rebuild them, do not edit the SVG files by hand.
+
+## What is where
+
+| Path | What it is |
+|---|---|
+| `hero.py` | Builds `hero.svg`, the panel at the top (navigation bar, icon rail, hero card, "Book a 1:1 call" card). It has no options. |
+| `sections.py` | Builds the other 14 SVGs: `about`, `skills`, `code`, `work`, `showcase`, `products`, `stack`, `contact` and the six small `find-*` cards. The text of each panel is written inside the function that draws it. |
+| `kit.py` | Shared building blocks: theme tokens, font subsetting and embedding, icons, cards, and `finish()`, which writes each SVG as UTF-8. |
+| `input/` | What the panels draw from: the avatar and profile pictures, `logo.svg`, `logos.json` (the tool logos on the stack panel) and the showcase images. |
+| `fonts/` | The `.woff2` fonts. Each build subsets them to the characters a panel uses and embeds the result in the SVG. |
+| `test_*.py` | Unit tests for the helpers, `kit.py` and every panel of `sections.py`. |
+| `build.sh` | Runs `hero.py`, then `sections.py`. |
+
+## Build
+
+```sh
+pip install fonttools brotli       # once
+./profile-src/build.sh             # rewrites all 15 SVGs in assets/profile/ (about 15 seconds)
+```
+
+`build.sh` stops with a message if `fonttools` or `brotli` is missing. To rebuild only some panels:
+
+```sh
+python3 profile-src/hero.py                    # hero.svg
+python3 profile-src/sections.py about stack    # the named panels; `cards` is the six find-* cards
+```
+
+An unknown panel name lists the valid ones.
+
+A rebuild can differ from the committed SVGs only in the base64 font data embedded in them (the fonts are subset at build
+time); the drawing, the text and the embedded images come out the same. Check what changed with `git diff --stat` before
+committing.
+
+## Test
+
+```sh
+python3 -m unittest discover -s profile-src
+```
+
+The tests build every panel in memory, check that it is well-formed XML with no dangling `url(#id)`, that it loads nothing
+from outside and that it points at an SVG committed in `assets/profile/`, and they tie the "premium AI tools" count in the stack
+panel's heading to the number of entries in `input/logos.json`. They write nothing under `assets/`. Without `fonttools` and `brotli` they are
+skipped.
+
+## Changing a panel
+
+1. Edit the text or drawing in `hero.py` or in the matching function of `sections.py`.
+2. Rebuild that panel and open the SVG in a browser.
+3. The README gives each panel an alt text that repeats the text inside it: update it to match.

@@ -5,7 +5,8 @@ Run from the repository root (or from profile-src/):
     python3 -m unittest discover -s profile-src -v
 
 Every file is written to a temporary folder; assets/profile/ is never touched. They need fonttools and brotli (the build's
-own requirements, see build.sh); without them the tests are skipped.
+own requirements, see build.sh): without fonttools they are all skipped, without brotli only the finish() tests are, because
+those are the ones that read the .woff2 fonts.
 """
 import os
 import re
@@ -18,6 +19,10 @@ try:
     import kit
 except ImportError as err:  # fonttools / brotli missing: the same pip install build.sh asks for
     raise unittest.SkipTest(f'profile-src needs fonttools and brotli ({err})')
+try:
+    import brotli  # fontTools needs it to read the .woff2 fonts; kit itself imports fine without it
+except ImportError:
+    brotli = None
 
 
 class Icon(unittest.TestCase):
@@ -120,6 +125,7 @@ class TextMarkup(unittest.TestCase):
         self.assertIn('font-size="52.0"', svg)  # 1.04 x size, for the italic serif
 
 
+@unittest.skipIf(brotli is None, 'finish() reads the .woff2 fonts, which needs brotli (pip install fonttools brotli)')
 class Finish(unittest.TestCase):
     def test_finish_writes_utf8_so_the_symbols_survive_on_any_platform_default(self):
         # kit.finish used to rely on the platform's default encoding: on Windows (cp1252) it wrote a curly apostrophe and a

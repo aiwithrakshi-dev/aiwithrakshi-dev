@@ -61,7 +61,14 @@ function CountUp({ to, suffix = '', decimals = 0 }: { to: number; suffix?: strin
     io.observe(el)
     return () => io.disconnect()
   }, [to, reduce])
-  return <span ref={ref}>{(reduce ? to : v).toFixed(decimals)}{suffix}</span>
+  // The counting number is hidden from screen readers (they could read "0" or a half-way value); a visually hidden copy
+  // carries the final number.
+  return (
+    <>
+      <span ref={ref} aria-hidden="true">{(reduce ? to : v).toFixed(decimals)}{suffix}</span>
+      <span className="sr">{to.toFixed(decimals)}{suffix}</span>
+    </>
+  )
 }
 
 const NAV = [

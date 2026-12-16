@@ -1,5 +1,6 @@
 """Checks on the panels that sections.py draws: each one builds, is well-formed XML, has working internal references and
-points at an SVG that is committed in assets/profile/.
+points at an SVG that is committed in assets/profile/. The README is checked the other way round: it must embed every
+committed SVG, with an alt text.
 
 Run from the repository root (or from profile-src/):
 
@@ -99,6 +100,33 @@ class Stack(unittest.TestCase):
         self.assertIsNotNone(shown, 'the heading no longer reads "<n> premium AI tools, ..."')
         self.assertEqual(int(shown.group(1)), len(logos))
         self.assertEqual(len(re.findall(r'<image ', svg)), len(logos))  # one logo drawn per entry
+
+
+class Readme(unittest.TestCase):
+    """The profile README is what shows the SVGs, so it has to stay in step with assets/profile/."""
+
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(kit.HERE, '..', 'README.md'), encoding='utf-8') as f:
+            cls.images = re.findall(r'<img src="assets/profile/([^"]+)"([^>]*)>', f.read())
+
+    def test_every_image_in_the_readme_is_committed(self):
+        self.assertTrue(self.images, 'no <img src="assets/profile/..."> found in README.md')
+        for name, _ in self.images:
+            with self.subTest(image=name):
+                self.assertTrue(os.path.isfile(os.path.join(COMMITTED, name)), f'README.md shows assets/profile/{name}, which is not committed')
+
+    def test_every_committed_svg_is_shown_in_the_readme(self):
+        shown = {name for name, _ in self.images}
+        committed = {n for n in os.listdir(COMMITTED) if n.endswith('.svg')}
+        self.assertEqual(sorted(committed - shown), [], 'committed in assets/profile/ but not in README.md')
+
+    def test_every_image_in_the_readme_has_an_alt_text(self):
+        for name, attrs in self.images:
+            with self.subTest(image=name):
+                alt = re.search(r'\balt="([^"]*)"', attrs)
+                self.assertIsNotNone(alt, f'{name} has no alt attribute')
+                self.assertGreater(len(alt.group(1).strip()), 10)
 
 
 class Card(unittest.TestCase):

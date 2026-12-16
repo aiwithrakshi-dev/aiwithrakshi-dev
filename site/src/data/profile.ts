@@ -1,4 +1,6 @@
-// Everything the site says about you lives here. Edit this file to update the site.
+// The site's content about you: bio, stats, links, areas, products and process. Edit this file to update them. Not here: the
+// AI tools list (public/data/tools.json) and the fixed wording in src/App.tsx (section headings, nav labels and the
+// "91 premium tools" count).
 
 export const profile = {
   name: 'Rakshith',

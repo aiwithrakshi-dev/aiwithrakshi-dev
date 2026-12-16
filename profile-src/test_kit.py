@@ -148,6 +148,21 @@ class Finish(unittest.TestCase):
         self.assertEqual(sorted(set(families)), ['IN'])  # Inter only: no Anton, serif, mono or Inter Display
         self.assertEqual(len(families), 3)  # Inter 400, 500 and 600
 
+    def test_finish_finds_the_font_class_wherever_it_stands_in_the_class_list(self):
+        # The check used to look only for class="b" or class="b ...", so text drawn with class="up b" was left without its
+        # font and fell back to a system one.
+        for classes in ('b', 'b up', 'up b', 'up b fade'):
+            with self.subTest(classes=classes):
+                doc = kit.Doc(300, 100, 'classes')
+                doc.add(f'<text x="0" y="20" class="{classes}">Hello</text>')
+                with tempfile.TemporaryDirectory() as tmp:
+                    path = os.path.join(tmp, 'out.svg')
+                    kit.finish(doc, path)
+                    with open(path, encoding='utf-8') as f:
+                        svg = f.read()
+                families = re.findall(r'@font-face\{font-family:(\w+);', svg)
+                self.assertEqual(sorted(set(families)), ['IN'])
+
 
 if __name__ == '__main__':
     unittest.main()

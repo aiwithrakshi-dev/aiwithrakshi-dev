@@ -218,7 +218,8 @@ def finish(doc: Doc, path: str, extra_chars: str = '') -> int:
     used = []
     weights = {'d': ['ID600', 'ID700'], 'b': ['IN400', 'IN500', 'IN600'], 'a': ['AN400'], 's': ['SE400'], 'm': ['JB400', 'JB500']}
     for cls, ws in weights.items():
-        if re.search(r'class="' + cls + r'[" ]', raw):
+        # the font class may stand anywhere in the class list: class="b", "b up", "up b" or "up b fade"
+        if re.search(r'class="(?:[^"]* )?' + cls + r'(?: [^"]*)?"', raw):
             if cls == 'd' and 'font-weight="700"' not in raw:
                 ws = ['ID600']
             used.extend(ws)

@@ -39,8 +39,8 @@
 
 <br>
 
-**Rakshith** · Founder & CEO, MyDesignNexus · AI Generalist
-I help businesses put AI to work: automation, AI calling agents, custom software and AI-produced content.
+**Rakshith** · Founder & CEO, MyDesignNexus · AI Generalist<br>
+I help businesses put AI to work: automation, AI calling agents, custom software and AI-produced content.<br>
 📍 Hassan & Bengaluru, Karnataka, India · ✅ Available for new projects
 
 **About me**

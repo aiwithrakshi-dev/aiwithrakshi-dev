@@ -42,13 +42,15 @@ d.css.append(
     ".prog{animation:prog 6s ease-in-out infinite;transform-box:fill-box;transform-origin:top}"
     "@keyframes prog{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}"
     # hero content
+    # Moving highlights start in their resting state (off-card / unselected) so the card still reads with animations off
+    # (kit.py's prefers-reduced-motion rule); with motion on the animation overrides these from its first frame.
     ".bob{animation:bob 7s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px)}}"
     ".ghost{animation:ghost 14s ease-in-out infinite}@keyframes ghost{50%{transform:translateX(-18px)}}"
-    ".sweep{animation:sweep 5.5s ease-in-out infinite}@keyframes sweep{0%,55%{transform:translateX(-460px)}100%{transform:translateX(520px)}}"
+    ".sweep{transform:translateX(-460px);animation:sweep 5.5s ease-in-out infinite}@keyframes sweep{0%,55%{transform:translateX(-460px)}100%{transform:translateX(520px)}}"
     ".hand{animation:spin 60s linear infinite;transform-box:view-box}@keyframes spin{to{transform:rotate(360deg)}}"
-    ".sel{animation:sel 10s steps(1) infinite}@keyframes sel{0%{opacity:1}20%,100%{opacity:0}}"
-    ".selt{animation:selt 14s steps(1) infinite}@keyframes selt{0%{opacity:1}14.2857%,100%{opacity:0}}"
-    ".shine{animation:shine 4.5s ease-in-out infinite}@keyframes shine{0%,60%{transform:translateX(-300px)}100%{transform:translateX(300px)}}"
+    ".sel{opacity:0;animation:sel 10s steps(1) infinite}@keyframes sel{0%{opacity:1}20%,100%{opacity:0}}"
+    ".selt{opacity:0;animation:selt 14s steps(1) infinite}@keyframes selt{0%{opacity:1}14.2857%,100%{opacity:0}}"
+    ".shine{transform:translateX(-300px);animation:shine 4.5s ease-in-out infinite}@keyframes shine{0%,60%{transform:translateX(-300px)}100%{transform:translateX(300px)}}"
 )
 
 # ---------- Navigation ----------

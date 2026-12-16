@@ -78,6 +78,16 @@ class EveryPanel(unittest.TestCase):
                     self.assertGreater(doc.h, 300)
 
 
+class ReducedMotion(unittest.TestCase):
+    """kit.py switches every animation off under prefers-reduced-motion, so what an animation reveals must already be shown
+    in the base CSS (checked in a browser: the panel is readable with motion off, and identical with motion on)."""
+
+    def test_the_typing_cover_on_the_code_panel_is_collapsed_without_its_animation(self):
+        doc, _ = sections.code()
+        rule = re.search(r'\.type\{([^}]*)\}', doc.render('')).group(1)
+        self.assertIn('transform:scaleX(0)', rule)  # else the white cover hides every line of code when animations are off
+
+
 class Stack(unittest.TestCase):
     def test_the_premium_tool_count_in_the_heading_is_the_number_of_logos(self):
         with open(os.path.join(kit.INPUT, 'logos.json'), encoding='utf-8') as f:

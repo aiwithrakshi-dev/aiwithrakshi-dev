@@ -150,7 +150,9 @@ def code() -> tuple[Doc, str]:
           f'<circle cx="{EX + 22}" cy="{EY + EH - 15}" r="3.5" fill="{GREEN}"/>',
           f'<text x="{EX + 32}" y="{EY + EH - 11}" class="m" font-size="11" fill="{MUTED}">main  ✓ 0 problems</text>',
           f'<text x="{EX + EW - 20}" y="{EY + EH - 11}" text-anchor="end" class="m" font-size="11" fill="{MUTED}">TypeScript · UTF-8 · Ln 13, Col 54</text>', '</g>')
-    d.css.append('.type{animation:type .45s steps(18,end) both;transform-box:fill-box;transform-origin:right}'
+    # Base state first: kit.py's prefers-reduced-motion rule switches animations off, and without scaleX(0) here the white
+    # cover would then stay over every line of code (the animation only plays the cover away from scaleX(1)).
+    d.css.append('.type{transform:scaleX(0);animation:type .45s steps(18,end) both;transform-box:fill-box;transform-origin:right}'
                  '@keyframes type{from{transform:scaleX(1)}to{transform:scaleX(0)}}'
                  '.caret{animation:caret 1s steps(1) infinite}@keyframes caret{50%{opacity:0}}'
                  '.tl{animation:tl .4s ease-out both}@keyframes tl{from{opacity:0;transform:translateX(-6px)}}')

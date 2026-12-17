@@ -44,8 +44,8 @@ python3 -m unittest discover -s profile-src
 The tests build every panel in memory, check that it is well-formed XML with no dangling `url(#id)`, that it loads nothing
 from outside and that it points at an SVG committed in `assets/profile/`, and they tie the "premium AI tools" count in the stack
 panel's heading to the number of entries in `input/logos.json`. They also check that the profile [README](../README.md) shows every
-SVG committed in `assets/profile/`, each with an alt text. They write nothing under `assets/`. Without `fonttools` and `brotli` they are
-skipped.
+SVG committed in `assets/profile/`, each with an alt text. They write nothing under `assets/`. Without `fonttools` every test is skipped;
+without `brotli` only the `finish()` tests are, because they read the `.woff2` fonts.
 
 ## Changing a panel
 

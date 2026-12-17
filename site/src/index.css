@@ -270,6 +270,11 @@ button { font: inherit; color: inherit; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .reveal { opacity: 1; transform: none; }
 }
+/* Windows high contrast (forced colours) replaces every background-color with Canvas, so the icons, which are a mask over a
+   background, would be drawn in the page colour and vanish. A system colour keyword is kept, and CanvasText is the text colour. */
+@media (forced-colors: active) {
+  .micon { background-color: CanvasText; }
+}
 .nav { background: linear-gradient(160deg, rgba(30,32,42,.94), rgba(12,13,18,.96)); }
 
 /* ---------- Profile text update ---------- */

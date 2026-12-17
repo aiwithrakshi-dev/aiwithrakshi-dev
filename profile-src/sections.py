@@ -145,11 +145,14 @@ def code() -> tuple[Doc, str]:
         # typing reveal: a white cover slides away, line by line
         d.add(f'<rect class="type" style="animation-delay:{.8 + i * .32:.2f}s" x="{EX + 54}" y="{y - 15}" width="{EW - 70}" height="20" fill="#fff"/>')
     last_y = top + (len(lines) - 1) * lh
-    d.add(f'<rect class="caret" x="{EX + 58 + 54 * 7.8:.1f}" y="{last_y - 13}" width="7.5" height="16" fill="{BLUE}"/>')
+    # The caret waits after the last line's text (13 px monospace is 7.8 px a character). The status bar reports that same
+    # spot the way editors do: lines and columns count from 1, so after n characters the column is n + 1.
+    last_chars = len(''.join(t for t, _ in lines[-1]))
+    d.add(f'<rect class="caret" x="{EX + 58 + last_chars * 7.8:.1f}" y="{last_y - 13}" width="7.5" height="16" fill="{BLUE}"/>')
     d.add(f'<path d="M{EX} {EY + EH - 30}h{EW}" stroke="{INK}" stroke-opacity=".07"/>',
           f'<circle cx="{EX + 22}" cy="{EY + EH - 15}" r="3.5" fill="{GREEN}"/>',
           f'<text x="{EX + 32}" y="{EY + EH - 11}" class="m" font-size="11" fill="{MUTED}">main  ✓ 0 problems</text>',
-          f'<text x="{EX + EW - 20}" y="{EY + EH - 11}" text-anchor="end" class="m" font-size="11" fill="{MUTED}">TypeScript · UTF-8 · Ln 13, Col 54</text>', '</g>')
+          f'<text x="{EX + EW - 20}" y="{EY + EH - 11}" text-anchor="end" class="m" font-size="11" fill="{MUTED}">TypeScript · UTF-8 · Ln {len(lines)}, Col {last_chars + 1}</text>', '</g>')
     # Base state first: kit.py's prefers-reduced-motion rule switches animations off, and without scaleX(0) here the white
     # cover would then stay over every line of code (the animation only plays the cover away from scaleX(1)).
     d.css.append('.type{transform:scaleX(0);animation:type .45s steps(18,end) both;transform-box:fill-box;transform-origin:right}'

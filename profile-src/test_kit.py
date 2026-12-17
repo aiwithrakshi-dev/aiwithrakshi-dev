@@ -1,4 +1,4 @@
-"""Tests for the SVG building blocks in kit.py: icon(), Doc (ids, gradients, render), eyebrow() / heading() and finish().
+"""Tests for the SVG building blocks in kit.py: icon(), Doc (ids, gradients, render), page(), eyebrow() / heading() and finish().
 
 Run from the repository root (or from profile-src/):
 
@@ -109,6 +109,43 @@ class Render(unittest.TestCase):
         svg = doc.render('')
         self.assertLess(svg.index('<linearGradient'), svg.index('body-marker'))
         self.assertTrue(svg.endswith('</svg>'))
+
+
+class PageBackground(unittest.TestCase):
+    """page() is the first thing every panel draws: the rounded white card with the drifting colour blobs."""
+
+    def test_page_clips_to_a_rounded_rectangle_of_the_documents_size_and_returns_its_id(self):
+        doc = kit.Doc(300, 200, 'x')
+        cid = kit.page(doc, [], r=20)
+        self.assertEqual(cid, 'pg1')  # an id from doc.nid('pg'), so two clip paths in one SVG cannot clash
+        self.assertEqual(doc.defs, [f'<clipPath id="{cid}"><rect width="300" height="200" rx="20"/></clipPath>'])
+        body = ''.join(doc.body)
+        self.assertIn(f'<g clip-path="url(#{cid})"><rect width="300" height="200" fill="#FFFFFF"/>', body)
+
+    def test_page_background_colour_is_a_parameter(self):
+        doc = kit.Doc(10, 10, 'x')
+        kit.page(doc, [], bg='#F4F5F9')
+        self.assertIn('<rect width="10" height="10" fill="#F4F5F9"/>', ''.join(doc.body))
+
+    def test_page_edge_line_is_drawn_inside_the_card_so_it_is_not_cut_off(self):
+        doc = kit.Doc(300, 200, 'x')
+        kit.page(doc, [], r=28)
+        # half a unit in from every side, so the 1-unit stroke lies wholly inside the 300 x 200 canvas
+        self.assertIn('<rect x=".5" y=".5" width="299" height="199" rx="27.5" fill="none"', ''.join(doc.body))
+
+    def test_page_gives_the_blobs_the_three_drift_animations_in_turn(self):
+        doc = kit.Doc(300, 200, 'x')
+        blobs = [(10 * i, 5, 40, '#FF375F', .2) for i in range(5)]
+        kit.page(doc, blobs)
+        body = ''.join(doc.body)
+        self.assertEqual(re.findall(r'<g class="(drift\d)">', body), ['drift1', 'drift2', 'drift3', 'drift1', 'drift2'])
+        self.assertEqual(body.count('<circle '), 5)
+
+    def test_page_blob_is_a_blurred_circle_with_the_given_position_size_colour_and_opacity(self):
+        doc = kit.Doc(300, 200, 'x')
+        kit.page(doc, [(160, 80, 220, '#007AFF', .16)])
+        self.assertIn('<circle cx="160" cy="80" r="220" fill="#007AFF" fill-opacity="0.16" filter="url(#blur)"/>', ''.join(doc.body))
+        self.assertIn('<filter id="blur"', doc.render(''))  # the filter the blobs point at is one that every Doc defines
 
 
 class TextMarkup(unittest.TestCase):

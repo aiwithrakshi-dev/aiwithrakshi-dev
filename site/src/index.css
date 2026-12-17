@@ -258,7 +258,9 @@ button { font: inherit; color: inherit; }
   .about-card, .collab { padding: 22px; }
   .tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stack-controls { top: 118px; }
-  .cats { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+  /* A scroll container clips what sticks out of it, and the focus ring (2px + 3px offset) sticks out of the buttons: 6px of
+     padding, taken back by the negative margin, leaves room for it. scroll-padding keeps the snap points where they were. */
+  .cats { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; padding: 6px; margin: -6px; scroll-padding-inline: 6px; }
   .cats::-webkit-scrollbar { display: none; }
   .cats button { flex: none; scroll-snap-align: start; }
   .foot { flex-wrap: wrap; justify-content: center; border-radius: 28px; }

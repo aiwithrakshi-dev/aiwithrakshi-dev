@@ -299,24 +299,44 @@ function Process() {
   )
 }
 
-/* Loads public/data/tools.json. `failed` is set when the request errors, the status is not 2xx or the file is not a list,
-   so the Stack section can say so instead of showing "Loading tools…" forever. */
+/* An entry of tools.json needs a name, a domain and a category (the logo and background are optional); anything else would
+   throw while the Stack section renders (`null.c`, `undefined.toLowerCase()`) and blank the whole page. */
+function isTool(t: unknown): t is Tool {
+  if (typeof t !== 'object' || t === null) return false
+  const o = t as Record<string, unknown>
+  return typeof o.n === 'string' && typeof o.d === 'string' && typeof o.c === 'string'
+    && (o.l === undefined || typeof o.l === 'string') && (o.b === undefined || typeof o.b === 'string')
+}
+
+type ToolsStatus = 'loading' | 'ready' | 'failed'
+const NO_TOOLS_TEXT: Record<ToolsStatus, string> = {
+  loading: 'Loading tools…',
+  failed: 'The tools list could not be loaded. Please reload the page.',
+  ready: 'There are no tools to show.',
+}
+
+/* Loads public/data/tools.json. `status` is 'failed' when the request errors, the status is not 2xx or the file is not a list,
+   and 'ready' once a list has arrived (even an empty one), so the Stack section never shows "Loading tools…" forever.
+   Entries that are not tools (see isTool) are skipped. */
 function useTools() {
   const [tools, setTools] = useState<Tool[]>([])
-  const [failed, setFailed] = useState(false)
+  const [status, setStatus] = useState<ToolsStatus>('loading')
   useEffect(() => {
     let alive = true
     fetch(`${BASE}data/tools.json`)
       .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() })
-      .then((d: unknown) => { if (!Array.isArray(d)) throw new Error('tools.json is not a list'); if (alive) setTools(d as Tool[]) })
-      .catch(() => { if (alive) setFailed(true) })
+      .then((d: unknown) => {
+        if (!Array.isArray(d)) throw new Error('tools.json is not a list')
+        if (alive) { setTools(d.filter(isTool)); setStatus('ready') }
+      })
+      .catch(() => { if (alive) setStatus('failed') })
     return () => { alive = false }
   }, [])
-  return { tools, failed }
+  return { tools, status }
 }
 
 function Stack() {
-  const { tools, failed } = useTools()
+  const { tools, status } = useTools()
   const [q, setQ] = useState('')
   const [cat, setCat] = useState('All')
   const cats = useMemo(() => ['All', ...Array.from(new Set(tools.map(t => t.c)))], [tools])
@@ -353,7 +373,7 @@ function Stack() {
           </li>
         ))}
       </ul>
-      {tools.length === 0 && <p className="empty" role="status">{failed ? 'The tools list could not be loaded. Please reload the page.' : 'Loading tools…'}</p>}
+      {tools.length === 0 && <p className="empty" role="status">{NO_TOOLS_TEXT[status]}</p>}
       {tools.length > 0 && shown.length === 0 && <p className="empty">No tools match “{q}”.</p>}
       <p className="fine">All logos and names are trademarks of their respective owners.</p>
     </section>

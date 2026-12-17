@@ -205,7 +205,6 @@ d.add(f'<rect x="{CX + 22}" y="{bb}" width="{CW - 44}" height="40" rx="20" fill=
       f'<text x="{CX + CW / 2 - 10}" y="{bb + 25.5}" text-anchor="middle" class="b" font-weight="600" font-size="14" fill="#fff">Book free session</text>',
       f'<g class="nudge">{icon("arrowr", CX + CW / 2 + 60, bb + 13, 14, "#fff", 2.2)}</g>', '</g>')
 
-import os
 os.makedirs(OUT_DIR, exist_ok=True)
 n = finish(d, os.path.join(OUT_DIR, 'hero.svg'))
 print('hero', n // 1024, 'KB')

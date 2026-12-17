@@ -83,6 +83,20 @@ const NAV = [
 function Nav() {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState('home')
+  const navRef = useRef<HTMLElement>(null)
+  const burgerRef = useRef<HTMLButtonElement>(null)
+  // On a phone the menu opens over the page: Escape closes it. If focus was inside the nav it would be lost when the
+  // links disappear, so it goes back to the burger button.
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      if (navRef.current?.contains(document.activeElement)) burgerRef.current?.focus()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
   useEffect(() => {
     const io = new IntersectionObserver(entries => {
       entries.forEach(e => { if (e.isIntersecting) setActive(e.target.id) })
@@ -92,8 +106,8 @@ function Nav() {
   }, [])
   return (
     <header className="nav-wrap">
-      <nav className="nav glass" aria-label="Main">
-        <button className="burger" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen(o => !o)}>
+      <nav ref={navRef} className="nav glass" aria-label="Main">
+        <button ref={burgerRef} className="burger" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen(o => !o)}>
           <span /><span /><span />
         </button>
         <a href="#home" className="brand">R<span>.</span></a>

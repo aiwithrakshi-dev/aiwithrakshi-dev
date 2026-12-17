@@ -279,6 +279,9 @@ def stack() -> tuple[Doc, str]:
     d.add('</g>')
     for i, l in enumerate(logos):
         d.defs.append(f'<image id="L{i}" href="data:image/webp;base64,{l["w"]}" width="22" height="22"/>')
+    # Three rows of chips (every third logo each) scroll sideways for ever. A row is drawn twice, side by side, and slides by
+    # exactly one copy (`span`), so at the end of a cycle the second copy sits where the first one started and the loop has no
+    # jump. Rows 0 and 2 slide left, row 1 slides right, and each row takes 12 s longer than the one before, so they drift apart.
     rows = [logos[0::3], logos[1::3], logos[2::3]]
     CW_, CH, GAP = 188, 54, 12
     top = y + 58
@@ -371,6 +374,9 @@ def showcase() -> tuple[Doc, str]:
     for r, (kind, title, sub, label, y, w, h, gap, dur) in enumerate(rows):
         d.add(f'<g class="up" style="animation-delay:{.15 + r * .12:.2f}s"><text x="{X0}" y="{y - 20}" class="d" font-size="19" letter-spacing="-.4" fill="{INK}">{esc(title)}</text>',
               f'<text x="{X0 + (tw(title, 19, .5) + 14)}" y="{y - 20}" class="b" font-size="13.5" fill="{MUTED}">{esc(sub)}</text></g>')
+        # The same endless strip: the five cards are repeated and the strip slides by one `span`, the width of five cards.
+        # `copies` is ceil(1200 / span) + 1 (-(-a // b) is ceil(a / b)): enough cards to cover the 1200 px panel at every point
+        # of the slide, whichever way it goes. The film row slides left, the avatar row right.
         span = 5 * (w + gap)
         d.css.append(f'.sh{r}{{animation:sh{r} {dur}s linear infinite}}@keyframes sh{r}{{from{{transform:translateX({0 if r == 0 else -span}px)}}to{{transform:translateX({-span if r == 0 else 0}px)}}}}')
         cards = []

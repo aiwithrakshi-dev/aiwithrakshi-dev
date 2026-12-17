@@ -25,8 +25,8 @@
 
 <p align="center">
   <a href="https://aiwithrakshith.tech/"><img src="assets/profile/find-website.svg" alt="Website: aiwithrakshith.tech" width="32%"></a>
-  <a href="https://aiwithrakshith.tech/booking"><img src="assets/profile/find-booking.svg" alt="Book a free 1:1 call, Monday to Friday" width="32%"></a>
-  <a href="https://aiwithrakshith.tech/#ai-agent"><img src="assets/profile/find-assistant.svg" alt="Talk to my AI assistant, by voice or chat" width="32%"></a>
+  <a href="https://aiwithrakshith.tech/booking"><img src="assets/profile/find-booking.svg" alt="Book a call: free 1:1 session, Monday to Friday" width="32%"></a>
+  <a href="https://aiwithrakshith.tech/#ai-agent"><img src="assets/profile/find-assistant.svg" alt="Ask Rakshith’s AI: talk to my AI assistant, by voice or chat" width="32%"></a>
 </p>
 <p align="center">
   <a href="https://instagram.com/aiwithrakshi"><img src="assets/profile/find-instagram-kannada.svg" alt="Instagram (Kannada): @AIwithRakshith" width="32%"></a>

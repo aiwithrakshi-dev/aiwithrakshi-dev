@@ -10,6 +10,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FONTS = os.path.join(HERE, 'fonts')
 INPUT = os.path.join(HERE, 'input')
 OUT_DIR = os.path.join(HERE, '..', 'assets', 'profile')
+# The fonts that can be embedded: key -> (the @font-face family name, weight, style, woff2 file). A key is the family name plus the weight.
+# The family names are the ones the CSS in Doc.render uses: ID = Inter Display (class "d"), IN = Inter ("b"), AN = Anton ("a"),
+# SE = Instrument Serif italic ("s") and JB = JetBrains Mono ("m"). finish() embeds only the keys whose class a document's text uses.
 FONT_FILES = {
     'ID600': ('ID', 600, 'normal', os.path.join(FONTS, 'InterDisplay-SemiBold.woff2')),
     'ID700': ('ID', 700, 'normal', os.path.join(FONTS, 'InterDisplay-Bold.woff2')),
@@ -33,6 +36,7 @@ GRADS = {
     'ink': ('#3A3A44', '#0B0B12'), 'coral': ('#FF9F0A', '#FF375F'), 'indigo': ('#5E5CE6', '#007AFF'),
 }
 
+# Outline icons: name -> the SVG path strings that draw it, on a 24 x 24 grid with no fill. icon() strokes them and scales the grid to the size asked for.
 ICONS = {
     'cpu': ['M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z', 'M10.5 9.5h3a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z',
             'M9.5 2v2', 'M14.5 2v2', 'M20 9.5h2', 'M20 14.5h2', 'M14.5 20v2', 'M9.5 20v2', 'M2 14.5h2', 'M2 9.5h2'],

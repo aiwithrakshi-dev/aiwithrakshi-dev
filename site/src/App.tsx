@@ -238,7 +238,7 @@ function About() {
         <ul className="facts">{profile.about.map((p, i) => <li key={i}>{p}</li>)}</ul>
       </div>
       <div className="intro-card glass reveal">
-        <div className="intro-head"><span className="pill">FOUNDER</span><h3>Introduce<br />my self</h3></div>
+        <div className="intro-head"><span className="pill">FOUNDER</span><h3>Introduce<br />myself</h3></div>
         <div className="intro-body">
           <div className="photo-frame">
             <img src={`${BASE}img/avatar.webp`} alt="Illustrated portrait of Rakshith" width="600" height="800" loading="lazy" />

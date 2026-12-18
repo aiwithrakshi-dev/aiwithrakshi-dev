@@ -8,6 +8,8 @@ Every file is written to a temporary folder; assets/profile/ is never touched. T
 own requirements, see build.sh): without fonttools they are all skipped, without brotli only the finish() tests are, because
 those are the ones that read the .woff2 fonts.
 """
+import base64
+import io
 import os
 import re
 import sys
@@ -205,6 +207,16 @@ class Finish(unittest.TestCase):
                         svg = f.read()
                 families = re.findall(r'@font-face\{font-family:(\w+);', svg)
                 self.assertEqual(sorted(set(families)), ['IN'])
+
+    def test_the_embedded_font_keeps_the_modified_time_of_its_source_so_a_rebuild_gives_the_same_bytes(self):
+        # fontTools stamps the time of the run into a font's head table unless told not to, so the same sources gave a different
+        # SVG on every build (the embedded woff2 differed) and a rebuild of unchanged sources showed up as a change in git.
+        from fontTools.ttLib import TTFont
+        css = kit.fonts_css('Mon Tue', ['IN400'])
+        embedded = TTFont(io.BytesIO(base64.b64decode(re.search(r'base64,([^)]+)\)', css).group(1))))
+        source = TTFont(kit.FONT_FILES['IN400'][3])
+        self.assertEqual(embedded['head'].modified, source['head'].modified)
+        self.assertEqual(kit.fonts_css('Mon Tue', ['IN400']), css)
 
 
 if __name__ == '__main__':

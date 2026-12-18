@@ -185,11 +185,14 @@ def heading(x: float, y: float, plain: str, serif: str, size: float = 48, anchor
 
 def fonts_css(chars: str, needed: Iterable[str]) -> str:
     """@font-face rules for the FONT_FILES keys in `needed`, each font cut down to the characters in `chars` and embedded as
-    base64 woff2, so the SVG shows its fonts without loading anything. The bytes differ from run to run."""
+    base64 woff2, so the SVG shows its fonts without loading anything. The same `chars` and `needed` give the same bytes on every
+    run (the font keeps the modified time of its source file, see below), so rebuilding unchanged sources changes no SVG."""
     out = []
     for key in needed:
         fam, w, style, path = FONT_FILES[key]
-        f = TTFont(path)
+        # recalcTimestamp=False: by default fontTools writes the time of the run into the font's head table, which made the
+        # embedded font, and so the whole SVG, differ on every rebuild of identical sources.
+        f = TTFont(path, recalcTimestamp=False)
         opts = ftsubset.Options()
         opts.flavor = 'woff2'
         opts.layout_features = ['kern', 'liga', 'calt', 'tnum'] if fam in ('IN', 'ID') else ['kern', 'liga']

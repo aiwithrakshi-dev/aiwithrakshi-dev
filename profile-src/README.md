@@ -31,9 +31,10 @@ python3 profile-src/sections.py about stack    # the named panels; `cards` is th
 
 An unknown panel name lists the valid ones.
 
-A rebuild can differ from the committed SVGs only in the base64 font data embedded in them (the fonts are subset at build
-time); the drawing, the text and the embedded images come out the same. Check what changed with `git diff --stat` before
-committing.
+The same sources give the same bytes on every build (`kit.py` keeps each font's own timestamp), so a rebuild changes a
+panel only if its sources changed. An SVG built before that was fixed also differs once in its base64 font data (the fonts
+are subset at build time). Any other difference means the committed SVG was behind its sources. Check what changed with
+`git diff --stat` before committing.
 
 ## Test
 

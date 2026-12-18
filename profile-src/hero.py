@@ -80,7 +80,7 @@ d.add(f'<rect x="{W - 168}" y="26" width="132" height="42" rx="21" fill="{INK}"/
 
 # ---------- Rail ----------
 RX, RY, RW, RH = 28, 108, 56, H - 132
-d.add(f'<g class="up" style="animation-delay:.08s">', d.glass(RX, RY, RW, RH, r=28, op=.7))
+d.add('<g class="up" style="animation-delay:.08s">', d.glass(RX, RY, RW, RH, r=28, op=.7))
 cx = RX + RW / 2
 d.add(f'<text x="{cx}" y="{RY + 46}" text-anchor="middle" class="d hop" font-size="19" letter-spacing="-.5" fill="{INK}">Aa</text>')
 def rail_icon(name: str, y: float, delay: float, extra: str = '') -> str:
@@ -127,6 +127,8 @@ for i, c in enumerate([PINK, ORANGE, GREEN]):
 # name + copy
 tx = HX + 340
 nm = d.nid('nm')
+# textLength + spacingAndGlyphs pin the name to 388 px whichever glyph widths the font renders with. The same <text> goes into a
+# clipPath, so the shine rectangle that sweeps across it (class "sweep") is only visible inside the letters.
 name_text = f'<text x="{tx}" y="{HY + 222}" class="a" font-size="112" letter-spacing=".5" textLength="388" lengthAdjust="spacingAndGlyphs">RAKSHITH</text>'
 d.defs.append(f'<clipPath id="{nm}">{name_text}</clipPath>')
 d.defs.append('<linearGradient id="shineg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>')
@@ -152,6 +154,7 @@ d.add('<g class="up" style="animation-delay:.22s">', d.glass(CX, 108, CW, 54, r=
       f'<text x="{CX + 24}" y="{108 + 33}" class="b" font-weight="500" font-size="13" fill="{MUTED}">Local time</text>',
       f'<circle cx="{CX + 146}" cy="135" r="8.5" fill="none" stroke="{INK}" stroke-width="1.6"/>',
       f'<path d="M{CX + 146} 135v-5" stroke="{INK}" stroke-width="1.6" stroke-linecap="round"/>',
+      # the hand turns about the clock's centre: "transform-box:view-box" in the CSS above makes this transform-origin count in viewBox pixels
       f'<g class="hand" style="transform-origin:{CX + 146}px 135px"><path d="M{CX + 146} 135l4 2.5" stroke="{BLUE}" stroke-width="1.6" stroke-linecap="round"/></g>',
       f'<text x="{CX + CW - 24}" y="{108 + 34}" text-anchor="end" class="d" font-size="15.5" letter-spacing="-.2" fill="{INK}">IST · UTC+5:30</text>', '</g>')
 
@@ -179,6 +182,9 @@ d.add('<g class="up" style="animation-delay:.38s">', d.glass(CX, BY, CW, H - 24 
       f'<text x="{CX + CW - 22}" y="{BY + 30}" text-anchor="end" class="b" font-weight="600" font-size="11.5" fill="#20A447">Mon–Fri · IST</text>',
       f'<text x="{CX + 22}" y="{BY + 64}" class="a" font-size="32" letter-spacing=".3" fill="{INK}">BOOK A 1:1 CALL</text>',
       f'<text x="{CX + 22}" y="{BY + 84}" class="b" font-weight="500" font-size="12" fill="{MUTED}">Free 1:1 session · confirmed instantly</text>')
+# Day and time chips. Each has a dark ("selected") copy on top that the CSS shows for 2 s of every cycle: .sel has a 10 s cycle for the
+# 5 days and .selt a 14 s cycle for the 7 times. The negative delay shifts chip i so that it is lit from 2*i s to 2*i + 2 s, which makes
+# the slots follow one another (Mon, Tue ... Fri; 9 AM, 10 AM ... 3 PM) with no gap before the first and no overlap between two.
 days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
 cw_, cg = 48.8, 6
 for i, dd in enumerate(days):

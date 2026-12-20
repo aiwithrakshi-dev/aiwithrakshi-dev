@@ -107,11 +107,11 @@ function Nav() {
   return (
     <header className="nav-wrap">
       <nav ref={navRef} className="nav glass" aria-label="Main">
-        <button ref={burgerRef} className="burger" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen(o => !o)}>
+        <button ref={burgerRef} className="burger" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="nav-menu" onClick={() => setOpen(o => !o)}>
           <span /><span /><span />
         </button>
         <a href="#home" className="brand">R<span>.</span></a>
-        <ul className={open ? 'open' : ''}>
+        <ul id="nav-menu" className={open ? 'open' : ''}>
           {NAV.map(n => (
             <li key={n.id}>
               <a href={`#${n.id}`} className={active === n.id ? 'on' : ''} onClick={() => setOpen(false)}>{n.label}</a>

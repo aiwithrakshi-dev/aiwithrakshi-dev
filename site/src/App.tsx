@@ -355,6 +355,10 @@ function Stack() {
   const [cat, setCat] = useState('All')
   const cats = useMemo(() => ['All', ...Array.from(new Set(tools.map(t => t.c)))], [tools])
   const shown = tools.filter(t => (cat === 'All' || t.c === cat) && t.n.toLowerCase().includes(q.trim().toLowerCase()))
+  const noMatch = `No tools match “${q}”.`
+  // What a screen reader is told about a search or category filter; empty while neither is in use or the list is not there yet
+  const searchStatus = tools.length === 0 || (!q.trim() && cat === 'All') ? ''
+    : shown.length === 0 ? noMatch : `${shown.length} ${shown.length === 1 ? 'tool' : 'tools'} shown`
   return (
     <section id="stack" className="section">
       <header className="sec-head reveal">
@@ -388,7 +392,9 @@ function Stack() {
         ))}
       </ul>
       {tools.length === 0 && <p className="empty" role="status">{NO_TOOLS_TEXT[status]}</p>}
-      {tools.length > 0 && shown.length === 0 && <p className="empty">No tools match “{q}”.</p>}
+      {tools.length > 0 && shown.length === 0 && <p className="empty" aria-hidden="true">{noMatch}</p>}
+      {/* Always in the page, so that a change of its text is announced: a live region added only when needed can be missed */}
+      <p className="sr" role="status">{searchStatus}</p>
       <p className="fine">All logos and names are trademarks of their respective owners.</p>
     </section>
   )

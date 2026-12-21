@@ -1,0 +1,73 @@
+"""Checks on hero.svg, the one panel sections.py does not draw.
+
+Run from the repository root (or from profile-src/):
+
+    python3 -m unittest discover -s profile-src -v
+
+hero.py builds its panel when it is imported, so the import is done with kit.finish swapped for a function that only keeps
+the document: nothing is written under assets/. It needs fonttools and brotli (see build.sh); without them the tests are skipped.
+"""
+import contextlib
+import html
+import importlib
+import io
+import os
+import re
+import sys
+import unittest
+import xml.etree.ElementTree as ET
+from unittest import mock
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    import kit
+except ImportError as err:  # fonttools / brotli missing: the same pip install build.sh asks for
+    raise unittest.SkipTest(f'profile-src needs fonttools and brotli ({err})')
+
+
+class Hero(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.written = []
+
+        def keep(doc, path, extra_chars=''):
+            cls.written.append((doc, path))
+            return 0
+
+        sys.modules.pop('hero', None)
+        with mock.patch.object(kit, 'finish', keep), contextlib.redirect_stdout(io.StringIO()):
+            importlib.import_module('hero')
+        cls.doc, cls.path = cls.written[0]
+        cls.svg = cls.doc.render('')
+
+    def test_it_writes_one_file_the_committed_hero_svg(self):
+        self.assertEqual(len(self.written), 1)
+        self.assertEqual(os.path.basename(self.path), 'hero.svg')
+        self.assertTrue(os.path.isfile(self.path), 'assets/profile/hero.svg is not committed')
+
+    def test_it_is_a_well_formed_1200_by_676_image_with_a_text_alternative(self):
+        root = ET.fromstring(self.svg)  # raises on an unescaped & or an unclosed tag
+        self.assertEqual(root.tag, '{http://www.w3.org/2000/svg}svg')
+        self.assertEqual((root.get('width'), root.get('height'), root.get('role')), ('1200', '676', 'img'))
+        self.assertEqual(root.get('aria-label'), self.doc.label)
+
+    def test_ids_are_unique_and_every_reference_to_one_exists(self):
+        ids = re.findall(r'\bid="([^"]+)"', self.svg)
+        refs = set(re.findall(r'url\(#([^)]+)\)', self.svg))
+        self.assertEqual(sorted({i for i in ids if ids.count(i) > 1}), [], 'ids used twice')
+        self.assertEqual(sorted(r for r in refs if r not in ids), [], 'references to ids that do not exist')
+
+    def test_nothing_is_loaded_from_outside_the_file(self):
+        for value in re.findall(r'\b(?:xlink:)?(?:href|src)="([^"]*)"', self.svg):
+            self.assertTrue(value.startswith(('#', 'data:image/')), value[:40])
+        self.assertNotRegex(self.svg, r'url\((?!#)')
+
+    def test_the_readme_alt_text_is_the_panel_label(self):
+        with open(os.path.join(kit.HERE, '..', 'README.md'), encoding='utf-8') as f:
+            alt = re.search(r'<img src="assets/profile/hero\.svg" alt="([^"]*)"', f.read())
+        self.assertIsNotNone(alt, 'README.md no longer shows assets/profile/hero.svg')
+        self.assertEqual(html.unescape(alt.group(1)), self.doc.label)
+
+
+if __name__ == '__main__':
+    unittest.main()

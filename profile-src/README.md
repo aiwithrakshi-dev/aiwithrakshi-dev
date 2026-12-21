@@ -12,7 +12,7 @@ The sources of the animated SVG panels in [`assets/profile/`](../assets/profile/
 | `kit.py` | Shared building blocks: theme tokens, font subsetting and embedding, icons, cards, and `finish()`, which writes each SVG as UTF-8. |
 | `input/` | What the panels draw from: the avatar and profile pictures, `logo.svg`, `logos.json` (the tool logos on the stack panel) and the showcase images. |
 | `fonts/` | The `.woff2` fonts. Each build subsets them to the characters a panel uses and embeds the result in the SVG. |
-| `test_*.py` | Unit tests for the helpers, `kit.py` and every panel of `sections.py`. |
+| `test_*.py` | Unit tests for the helpers, `kit.py`, every panel of `sections.py` and (`test_hero.py`) the hero panel. |
 | `build.sh` | Runs `hero.py`, then `sections.py`. |
 
 ## Build

@@ -263,10 +263,10 @@ def stack() -> tuple[Doc, str]:
           f'<text x="{X0}" y="{164}" class="b" font-size="16.5" fill="{MUTED}">Every premium tool I pay for and use, sorted by what it does. Hands-on with 300+ AI tools in total.</text></g>')
     cats = [('AI Chat', BLUE), ('Build & Code', INDIGO), ('Design', PURPLE), ('Image', PINK), ('Video', ORANGE), ('Audio & Voice', GREEN),
             ('Automation', CYAN), ('Backend & Deploy', '#0A84FF'), ('Productivity', '#FFB340'), ('3D', '#AF52DE'), ('Payments', '#34C759')]
-    counts = {}
+    counts: dict[str, int] = {}
     for l in logos: counts[l['c']] = counts.get(l['c'], 0) + 1
     cmap = dict(cats)
-    x, y = X0, 194
+    x: float = X0; y = 194
     d.add('<g class="up" style="animation-delay:.15s">')
     for c, col in cats:
         label = f'{c} · {counts.get(c, 0)}'

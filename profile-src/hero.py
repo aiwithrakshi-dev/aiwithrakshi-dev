@@ -7,6 +7,7 @@ It reads the avatar, profile picture and logo from input/ and the shared drawing
 from __future__ import annotations
 import sys, re, base64
 import os
+from typing import Literal, overload
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 
@@ -15,6 +16,10 @@ d = Doc(W, H, "Rakshith — Founder & CEO, MyDesignNexus · AI Generalist. I hel
 page(d, [(250, 150, 230, INDIGO, .26), (640, 40, 210, BLUE, .28), (1130, 430, 230, PINK, .20), (40, 470, 210, ORANGE, .30), (900, 620, 160, BLUE, .14)])
 
 
+@overload
+def read_input(name: str, mode: Literal['rb'] = 'rb') -> bytes: ...
+@overload
+def read_input(name: str, mode: Literal['r']) -> str: ...
 def read_input(name: str, mode: str = 'rb') -> bytes | str:
     """The contents of input/<name>, closed again at once: bytes by default, or text as UTF-8 for mode 'r'."""
     with open(os.path.join(INPUT, name), mode, **({} if 'b' in mode else {'encoding': 'utf-8'})) as f:

@@ -92,8 +92,8 @@ class Doc:
     def __init__(self, w: int, h: int, label: str) -> None:
         """An empty SVG `w` x `h` units in size. `label` is its text alternative: it becomes both the aria-label and the <title>."""
         self.w, self.h, self.label = w, h, label
-        self.defs, self.body, self.css = [], [], []
-        self.grad_ids = set()
+        self.defs: list[str] = []; self.body: list[str] = []; self.css: list[str] = []
+        self.grad_ids: set[str] = set()
         self.uid = 0
 
     def nid(self, p: str = 'i') -> str:

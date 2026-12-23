@@ -193,6 +193,22 @@ class Finish(unittest.TestCase):
         self.assertEqual(sorted(set(families)), ['IN'])  # Inter only: no Anton, serif, mono or Inter Display
         self.assertEqual(len(families), 3)  # Inter 400, 500 and 600
 
+    def test_finish_embeds_the_bold_display_font_only_when_some_text_asks_for_weight_700(self):
+        # Inter Display (class "d") is stored as 600 and 700. Headings are 600, so the 700 file, the larger of the two, is left out
+        # unless an element in the SVG sets font-weight="700".
+        for markup, weights in (('<text x="0" y="20" class="d">Hello</text>', ['600']),
+                                ('<text x="0" y="20" class="d" font-weight="700">Hello</text>', ['600', '700'])):
+            with self.subTest(markup=markup):
+                doc = kit.Doc(300, 100, 'display')
+                doc.add(markup)
+                with tempfile.TemporaryDirectory() as tmp:
+                    path = os.path.join(tmp, 'out.svg')
+                    kit.finish(doc, path)
+                    with open(path, encoding='utf-8') as f:
+                        svg = f.read()
+                faces = re.findall(r'@font-face\{font-family:(\w+);[^}]*?font-weight:(\d+);', svg)
+                self.assertEqual(faces, [('ID', w) for w in weights])
+
     def test_finish_finds_the_font_class_wherever_it_stands_in_the_class_list(self):
         # The check used to look only for class="b" or class="b ...", so text drawn with class="up b" was left without its
         # font and fell back to a system one.

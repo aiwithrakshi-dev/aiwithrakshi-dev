@@ -1,6 +1,8 @@
 // The site's content about you: bio, stats, links, areas, products and process. Edit this file to update them. Not here: the
 // AI tools list (public/data/tools.json) and the fixed wording in src/App.tsx (section headings, nav labels and the
-// "91 premium tools" count).
+// "91 premium tools" count). App.tsx also types a few facts of its own that must be changed there as well: "Hassan & Bengaluru"
+// on the weather card (the hero uses `location` below), the "@AIwithRakshith" post label, the "Open to work" availability
+// switch, the NOW BUILDING ContentBrisk card and "MyDesignNexus" in the footer.
 
 export const profile = {
   name: 'Rakshith',

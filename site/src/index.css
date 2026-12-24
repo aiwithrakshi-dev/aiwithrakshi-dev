@@ -156,7 +156,7 @@ button { font: inherit; color: inherit; }
 .about-card h2 em { color: var(--cyan); }
 
 .intro-card { padding: 24px; display: grid; gap: 18px; }
-.intro-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.intro-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
 .intro-head h3 { margin: 0; font: 800 clamp(22px, 2.4vw, 30px)/1.05 var(--round); text-transform: uppercase; text-align: right; }
 .pill { padding: 10px 22px; border-radius: 999px; background: #101219; border: 1px solid var(--line); font-weight: 800; letter-spacing: .3em; font-size: 14px; }
 .intro-body { display: grid; grid-template-columns: .9fr 1fr; gap: 16px; }

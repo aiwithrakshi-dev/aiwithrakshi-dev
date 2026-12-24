@@ -114,7 +114,7 @@ function Nav() {
         <ul id="nav-menu" className={open ? 'open' : ''}>
           {NAV.map(n => (
             <li key={n.id}>
-              <a href={`#${n.id}`} className={active === n.id ? 'on' : ''} onClick={() => setOpen(false)}>{n.label}</a>
+              <a href={`#${n.id}`} className={active === n.id ? 'on' : ''} aria-current={active === n.id ? 'location' : undefined} onClick={() => setOpen(false)}>{n.label}</a>
             </li>
           ))}
         </ul>

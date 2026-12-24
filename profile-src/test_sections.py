@@ -12,7 +12,10 @@ looked at, never changed. They need fonttools and brotli (see build.sh); without
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 
@@ -134,6 +137,36 @@ class Card(unittest.TestCase):
         doc, file = sections.card(*CARD)
         self.assertEqual(file, 'find-website.svg')
         self.assertEqual(doc.label, 'Website: aiwithrakshith.tech')
+
+
+class CommandLine(unittest.TestCase):
+    """python3 sections.py [panel ...]: run from a copy of profile-src in a temporary folder, so its output goes to <tmp>/assets/profile
+    and the committed SVGs are never touched."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = tmp.name
+        self.src = os.path.join(self.tmp, 'profile-src')
+        shutil.copytree(kit.HERE, self.src, ignore=shutil.ignore_patterns('__pycache__', 'test_*.py'))
+        self.out = os.path.join(self.tmp, 'assets', 'profile')
+
+    def run_sections(self, *args):
+        return subprocess.run([sys.executable, '-B', os.path.join(self.src, 'sections.py'), *args], capture_output=True, text=True)
+
+    def test_an_unknown_panel_name_lists_the_choices_and_builds_nothing(self):
+        for args in (('bogus',), ('about', 'bogus')):   # the second one: a good name before the bad one is not built either
+            with self.subTest(args=args):
+                r = self.run_sections(*args)
+                self.assertEqual(r.returncode, 1)
+                self.assertIn('Unknown panel: bogus. Choose from: about, skills,', r.stderr)
+                self.assertFalse(os.path.exists(self.out))
+
+    def test_a_named_panel_writes_only_its_own_svg(self):
+        r = self.run_sections('about')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(os.listdir(self.out), ['about.svg'])
+        self.assertIn('about.svg', r.stdout)
 
 
 if __name__ == '__main__':

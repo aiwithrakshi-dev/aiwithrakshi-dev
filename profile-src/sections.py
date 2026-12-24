@@ -254,7 +254,9 @@ def products() -> tuple[Doc, str]:
 
 # ---------------- AI stack ----------------
 def stack() -> tuple[Doc, str]:
-    """AI stack panel: the logos in input/logos.json, grouped by category with a count per category. Returns (Doc, file name)."""
+    """AI stack panel: a row of 11 category pills, each with how many logos in input/logos.json have that category ('c'), above three rows of
+    logo chips that scroll sideways for ever. The chips are not grouped: the logos are dealt in file order to the three rows (every third
+    one each). Returns (Doc, file name)."""
     H = 516
     with open(os.path.join(INPUT, 'logos.json'), encoding='utf-8') as f: logos = json.load(f)
     d = Doc(1200, H, 'My AI stack — 91 premium AI tools, used daily, sorted by what they do. Hands-on with 300+ AI tools in total.')

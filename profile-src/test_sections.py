@@ -104,6 +104,18 @@ class Stack(unittest.TestCase):
         self.assertEqual(int(shown.group(1)), len(logos))
         self.assertEqual(len(re.findall(r'<image ', svg)), len(logos))  # one logo drawn per entry
 
+    def test_the_category_pills_count_every_logo_once(self):
+        # a logo whose category ('c') is not one of the pills in stack() is drawn but counted nowhere
+        with open(os.path.join(kit.INPUT, 'logos.json'), encoding='utf-8') as f:
+            logos = json.load(f)
+        svg = sections.stack()[0].render('')
+        pills = {name.replace('&amp;', '&'): int(n) for name, n in re.findall(r'>([^<>]+?) · (\d+)</text>', svg)}
+        self.assertEqual(len(pills), 11, pills)
+        self.assertEqual(sorted(set(l['c'] for l in logos) - set(pills)), [], 'logos.json has a category that has no pill')
+        self.assertEqual(sum(pills.values()), len(logos))
+        for name, n in pills.items():
+            self.assertEqual(n, sum(1 for l in logos if l['c'] == name), name)
+
 
 class Readme(unittest.TestCase):
     """The profile README is what shows the SVGs, so it has to stay in step with assets/profile/."""

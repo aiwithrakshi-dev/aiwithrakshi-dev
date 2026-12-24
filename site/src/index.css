@@ -21,7 +21,7 @@ LAYOUT: icon rail | stage | widget column on desktop; stacks to stage, widgets, 
   --round: 'Unbounded', var(--sans);
 }
 * { box-sizing: border-box; min-width: 0; }
-html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); overflow-x: clip; -webkit-font-smoothing: antialiased; }
 img { display: block; max-width: 100%; }
 a { color: inherit; }
@@ -248,7 +248,6 @@ button { font: inherit; color: inherit; }
   .select-pop { display: none; }
 }
 @media (max-width: 600px) {
-  html { scroll-padding-top: 84px; }
   .hero, .section { width: calc(100% - 24px); }
   .section { margin-top: 70px; }
   .side { grid-template-columns: 1fr; }

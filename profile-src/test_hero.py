@@ -13,7 +13,10 @@ import importlib
 import io
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from unittest import mock
@@ -67,6 +70,22 @@ class Hero(unittest.TestCase):
             alt = re.search(r'<img src="assets/profile/hero\.svg" alt="([^"]*)"', f.read())
         self.assertIsNotNone(alt, 'README.md no longer shows assets/profile/hero.svg')
         self.assertEqual(html.unescape(alt.group(1)), self.doc.label)
+
+
+class LogoWithoutPathData(unittest.TestCase):
+    """hero.py draws its logo from the d="..." attribute of input/logo.svg; a file without one used to end in an AttributeError."""
+
+    def test_it_stops_with_a_message_that_names_the_file_and_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = os.path.join(tmp, 'profile-src')
+            shutil.copytree(kit.HERE, src, ignore=shutil.ignore_patterns('__pycache__', 'test_*.py'))
+            with open(os.path.join(src, 'input', 'logo.svg'), 'w', encoding='utf-8') as f:
+                f.write('<svg viewBox="0 0 10 10"><path/></svg>')
+            r = subprocess.run([sys.executable, '-B', os.path.join(src, 'hero.py')], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 1, r.stderr)
+            self.assertIn('input/logo.svg has no path data', r.stderr)
+            self.assertNotIn('Traceback', r.stderr)
+            self.assertFalse(os.path.exists(os.path.join(tmp, 'assets', 'profile', 'hero.svg')))
 
 
 if __name__ == '__main__':

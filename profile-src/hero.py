@@ -22,13 +22,17 @@ def read_input(name: str, mode: Literal['rb'] = 'rb') -> bytes: ...
 def read_input(name: str, mode: Literal['r']) -> str: ...
 def read_input(name: str, mode: str = 'rb') -> bytes | str:
     """The contents of input/<name>, closed again at once: bytes by default, or text as UTF-8 for mode 'r'."""
-    with open(os.path.join(INPUT, name), mode, **({} if 'b' in mode else {'encoding': 'utf-8'})) as f:
-        return f.read()
+    path = os.path.join(INPUT, name)
+    if 'b' in mode:
+        with open(path, 'rb') as f: return f.read()
+    with open(path, encoding='utf-8') as f: return f.read()
 
 
 avatar = base64.b64encode(read_input('avatar_2x.webp')).decode()
 pfp = base64.b64encode(read_input('pfp_2x.webp')).decode()
-logo_d = re.search(r' d="([^"]+)"', read_input('logo.svg', 'r')).group(1)
+logo_path = re.search(r' d="([^"]+)"', read_input('logo.svg', 'r'))
+if logo_path is None: sys.exit('profile-src/input/logo.svg has no path data (a d="..." attribute): hero.py draws the logo from it')
+logo_d = logo_path.group(1)
 
 d.css.append(
     # rail icons: draw in, then a gentle wave of icon "actions" every 8 s

@@ -7,7 +7,7 @@ The sources of the animated SVG panels in [`assets/profile/`](../assets/profile/
 
 | Path | What it is |
 |---|---|
-| `hero.py` | Builds `hero.svg`, the panel at the top (navigation bar, icon rail, hero card, "Book a 1:1 call" card). It has no options. |
+| `hero.py` | Builds `hero.svg`, the panel at the top (navigation bar, icon rail, hero card, a column with the "Local time" card and four tiles, "Book a 1:1 call" card). It has no options. |
 | `sections.py` | Builds the other 14 SVGs: `about`, `skills`, `code`, `work`, `showcase`, `products`, `stack`, `contact` and the six small `find-*` cards. The text of each panel is written inside the function that draws it. |
 | `kit.py` | Shared building blocks: theme tokens, font subsetting and embedding, icons, cards, and `finish()`, which writes each SVG as UTF-8. |
 | `input/` | What the panels draw from: the avatar and profile pictures, `logo.svg`, `logos.json` (the tool logos on the stack panel) and the showcase images. |

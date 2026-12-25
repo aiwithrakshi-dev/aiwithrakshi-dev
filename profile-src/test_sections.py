@@ -7,8 +7,10 @@ Run from the repository root (or from profile-src/):
     python3 -m unittest discover -s profile-src -v
 
 The panels are built in memory with Doc.render(''), so no fonts are embedded and no file is written; assets/profile/ is only
-looked at, never changed. They need fonttools and brotli (see build.sh); without them the tests are skipped.
+looked at, never changed. They need fonttools and brotli (see build.sh): without fonttools they are all skipped, without brotli only
+the command-line check that really builds a panel is, because it embeds the .woff2 fonts.
 """
+import importlib.util
 import json
 import os
 import re
@@ -25,6 +27,7 @@ try:
     import sections
 except ImportError as err:  # fonttools / brotli missing: the same pip install build.sh asks for
     raise unittest.SkipTest(f'profile-src needs fonttools and brotli ({err})')
+HAS_BROTLI = importlib.util.find_spec('brotli') is not None  # fontTools needs it to read the .woff2 fonts; kit and sections import fine without it
 
 PANELS = ('about', 'skills', 'code', 'work', 'products', 'stack', 'contact', 'showcase')
 CARD = ('website', 'indigo', 'globe', 'Website', 'aiwithrakshith.tech', 'Visit the website')
@@ -174,6 +177,7 @@ class CommandLine(unittest.TestCase):
                 self.assertIn('Unknown panel: bogus. Choose from: about, skills,', r.stderr)
                 self.assertFalse(os.path.exists(self.out))
 
+    @unittest.skipUnless(HAS_BROTLI, 'building a panel embeds the .woff2 fonts, which needs brotli (pip install fonttools brotli)')
     def test_a_named_panel_writes_only_its_own_svg(self):
         r = self.run_sections('about')
         self.assertEqual(r.returncode, 0, r.stderr)

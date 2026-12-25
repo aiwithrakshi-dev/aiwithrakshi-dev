@@ -4,8 +4,8 @@ Run from the repository root (or from profile-src/):
 
     python3 -m unittest discover -s profile-src -v
 
-They build no SVG and write nothing. They need fonttools and brotli (the build's own requirements), because kit.py imports
-fonttools; without them the tests are skipped.
+They build no SVG and write nothing. They need fonttools, because kit.py imports it; without it the tests are skipped. They
+do not need brotli, which only the tests that embed a .woff2 font read.
 """
 import os
 import sys

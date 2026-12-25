@@ -275,6 +275,13 @@ button { font: inherit; color: inherit; }
    background, would be drawn in the page colour and vanish. A system colour keyword is kept, and CanvasText is the text colour. */
 @media (forced-colors: active) {
   .micon { background-color: CanvasText; }
+  /* The big gradient "Portfolio" is decoration (aria-hidden). Forced colours drop its gradient and print it as solid text
+     colour, a 230 px word across the RAKSHITH heading, so it is left out. */
+  .portfolio-word { display: none; }
+  /* The active nav link and the chosen category are told apart only by a background and a colour, and forced colours replace
+     both (Highlight as a background gets a white backplate over it, so the label cannot be read), so they looked like their
+     neighbours. An underline is kept and takes the text colour. */
+  .nav ul a.on, .cats button.on { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 }
 .nav { background: linear-gradient(160deg, rgba(30,32,42,.94), rgba(12,13,18,.96)); }
 

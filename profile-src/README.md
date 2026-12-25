@@ -48,7 +48,8 @@ panel's heading to the number of entries in `input/logos.json`. They also check 
 SVG committed in `assets/profile/`, each with an alt text. A few checks run `sections.py` and `hero.py` as programs, from a copy of
 `profile-src/` in a temporary folder (the panel names on the command line; a `logo.svg` with no path data), so nothing is written
 under `assets/`. Without `fonttools` every test is skipped;
-without `brotli` only the `finish()` tests are, because they read the `.woff2` fonts.
+without `brotli` only the tests that embed the `.woff2` fonts are: the `finish()` tests and the command-line check that builds a
+panel.
 
 ## Changing a panel
 

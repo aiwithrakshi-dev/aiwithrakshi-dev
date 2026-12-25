@@ -18,13 +18,25 @@ function MIcon({ name, size = 22, label }: { name: string; size?: number; label?
   )
 }
 
-/* Reveal sections as they scroll into view */
+/* Reveal sections as they scroll into view. The cards stagger their entrance with an inline transition-delay (up to 300 ms);
+   it is dropped once the entrance has finished, or it would also hold back every hover lift and drop of that card. */
 function useReveal() {
   useEffect(() => {
     const els = document.querySelectorAll('.reveal')
     if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return }
     const io = new IntersectionObserver(entries => {
-      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } })
+      entries.forEach(e => {
+        if (!e.isIntersecting) return
+        const el = e.target as HTMLElement
+        el.classList.add('in')
+        io.unobserve(el)
+        const settled = (ev: TransitionEvent) => {
+          if (ev.target !== el) return
+          el.style.transitionDelay = ''
+          el.removeEventListener('transitionend', settled)
+        }
+        el.addEventListener('transitionend', settled)
+      })
     }, { threshold: 0.15 })
     els.forEach(e => io.observe(e))
     return () => io.disconnect()

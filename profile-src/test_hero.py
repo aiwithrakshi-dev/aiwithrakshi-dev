@@ -65,6 +65,19 @@ class Hero(unittest.TestCase):
             self.assertTrue(value.startswith(('#', 'data:image/')), value[:40])
         self.assertNotRegex(self.svg, r'url\((?!#)')
 
+    def test_the_moving_highlights_start_in_their_resting_state_so_the_card_reads_with_animations_off(self):
+        # kit.py switches every animation off under prefers-reduced-motion, and then only the base CSS is left. Without these base
+        # states the dark "selected" copy of every day and time chip, the sweep over the name and the shine on the button would all be
+        # drawn on the card at once, covering the labels.
+        css = ''.join(self.doc.css)
+        resting_states = (('sel', 'opacity:0'), ('selt', 'opacity:0'),
+                          ('sweep', 'transform:translateX(-460px)'), ('shine', 'transform:translateX(-300px)'))
+        for cls, resting in resting_states:
+            with self.subTest(highlight=cls):
+                rule = re.search(r'\.' + cls + r'\{([^}]*)\}', css)
+                self.assertIsNotNone(rule, f'hero.py has no .{cls} rule')
+                self.assertIn(resting, rule.group(1).split(';'), f'.{cls} no longer starts hidden or off the card')
+
     def test_the_readme_alt_text_is_the_panel_label(self):
         with open(os.path.join(kit.HERE, '..', 'README.md'), encoding='utf-8') as f:
             alt = re.search(r'<img src="assets/profile/hero\.svg" alt="([^"]*)"', f.read())

@@ -101,7 +101,8 @@ def skills() -> tuple[Doc, str]:
 
 # ---------------- Code + terminal ----------------
 def code() -> tuple[Doc, str]:
-    """rakshith.ts panel: the profile summary shown as code in an editor window. Returns (Doc, file name)."""
+    """rakshith.ts panel: the profile summary shown as code in an editor window, with a terminal window beside it (whoami, his
+    milestones, a booking command). Returns (Doc, file name)."""
     H = 560
     d = Doc(1200, H, 'rakshith.ts — the short version, in code: Founder & CEO of MyDesignNexus; AI automation, AI calling agents and custom software; Hassan & Bengaluru; 300+ AI tools (91 premium); 20+ projects; available for work.')
     page(d, [(160, 80, 220, BLUE, .16), (1080, 480, 240, PINK, .16), (700, 40, 180, INDIGO, .12)])

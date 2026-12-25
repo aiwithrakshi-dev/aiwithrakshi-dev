@@ -5,7 +5,8 @@ Run from the repository root (or from profile-src/):
     python3 -m unittest discover -s profile-src -v
 
 hero.py builds its panel when it is imported, so the import is done with kit.finish swapped for a function that only keeps
-the document: nothing is written under assets/. It needs fonttools and brotli (see build.sh); without them the tests are skipped.
+the document: nothing is written under assets/. It needs fonttools, because kit.py imports it; without it the tests are skipped.
+It does not need brotli, which only the .woff2 fonts that finish() embeds are read with.
 """
 import contextlib
 import html

@@ -4,7 +4,7 @@ find-instagram-kannada, find-instagram-global, find-company). hero.svg comes fro
 
 build.sh builds all of them. To rebuild some:  python3 profile-src/sections.py about stack     (names as above; `cards`
 is the six find-* cards). The text of each panel is written inside the function that draws it (the README's alt
-texts repeat it). Needs fonttools and brotli.
+texts sum up its heading and key facts). Needs fonttools and brotli.
 """
 from __future__ import annotations
 import sys, os, json, base64

@@ -222,7 +222,7 @@ function Hero() {
           <span className="batt" aria-hidden="true"><i /></span>
         </div>
         <div className="widget weather glass">
-          <MIcon name="night" size={54} label="Night sky" />
+          <MIcon name="night" size={54} />
           <div><b>{greet}</b><small>Hassan &amp; Bengaluru</small></div>
         </div>
         <ControlCenter />

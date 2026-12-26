@@ -165,8 +165,8 @@ button { font: inherit; color: inherit; }
 .cam-modes { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 12px; padding: 10px; font-size: 10px; letter-spacing: .08em; background: linear-gradient(transparent, rgba(0,0,0,.75)); color: #cbd5e1; }
 .cam-modes b { color: #facc15; }
 .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: stretch; }
-.stat { display: grid; align-content: center; padding: 16px; border-radius: 22px; background: rgba(255,255,255,.04); border: 1px solid var(--line); }
-.stat b { font: 400 clamp(34px, 3.4vw, 50px)/1 var(--display); letter-spacing: .01em; white-space: nowrap; background: linear-gradient(180deg, #fff, #9aa1b4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stat { container-type: inline-size; display: grid; align-content: center; padding: 16px; border-radius: 22px; background: rgba(255,255,255,.04); border: 1px solid var(--line); }
+.stat b { font: 400 min(clamp(34px, 3.4vw, 50px), 40cqw)/1 var(--display); letter-spacing: .01em; white-space: nowrap; background: linear-gradient(180deg, #fff, #9aa1b4); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .stat > span { font-size: 13px; color: var(--muted); font-weight: 600; }
 
 .work-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
@@ -307,4 +307,4 @@ button { font: inherit; color: inherit; }
 }
 html { scroll-padding-top: 132px; }
 .stack-controls { background: linear-gradient(160deg, rgba(30,32,42,.97), rgba(12,13,18,.98)); }
-@media (max-width: 600px) { html { scroll-padding-top: 124px; } .stat b { font-size: 44px; } }
+@media (max-width: 600px) { html { scroll-padding-top: 124px; } .stat b { font-size: min(44px, 40cqw); } }

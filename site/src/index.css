@@ -162,7 +162,8 @@ button { font: inherit; color: inherit; }
 .intro-body { display: grid; grid-template-columns: .9fr 1fr; gap: 16px; }
 .photo-frame { position: relative; border-radius: 24px; overflow: hidden; border: 1px solid var(--line); aspect-ratio: 4 / 5; }
 .photo-frame img { width: 100%; height: 100%; object-fit: cover; }
-.cam-modes { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 12px; padding: 10px; font-size: 10px; letter-spacing: .08em; background: linear-gradient(transparent, rgba(0,0,0,.75)); color: #cbd5e1; }
+.cam-modes { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; padding: 10px; font-size: 10px; letter-spacing: .08em; background: linear-gradient(transparent, rgba(0,0,0,.75)); color: #cbd5e1; }
+.cam-modes span, .cam-modes b { white-space: nowrap; }
 .cam-modes b { color: #facc15; }
 .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: stretch; }
 .stat { container-type: inline-size; display: grid; align-content: center; padding: 16px; border-radius: 22px; background: rgba(255,255,255,.04); border: 1px solid var(--line); }

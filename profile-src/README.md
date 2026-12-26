@@ -55,7 +55,8 @@ panel.
 
 1. Edit the text or drawing in `hero.py` or in the matching function of `sections.py`.
 2. Rebuild that panel and open the SVG in a browser.
-3. The README gives each panel an alt text that repeats the text inside it: update it to match.
+3. The README gives each panel an alt text that sums up the text inside it: the heading and the facts that matter, not every chip
+   and label (`stack.svg` lists every tool, its alt text only says how many). If you changed the heading or one of those facts, update the alt text.
 
 ## Adding or removing a tool on the stack panel
 

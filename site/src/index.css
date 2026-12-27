@@ -297,6 +297,8 @@ button { font: inherit; color: inherit; }
 .facts { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 .facts li { position: relative; padding-left: 22px; color: #d4d7e2; }
 .facts li::before { content: ''; position: absolute; left: 0; top: .62em; width: 9px; height: 9px; border-radius: 50%; background: linear-gradient(135deg, var(--violet), var(--cyan)); }
+/* Forced colours drop that gradient, which left the list without bullets (after the rule above, which would reset background-color) */
+@media (forced-colors: active) { .facts li::before { background-color: CanvasText; } }
 .area-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .area { position: relative; overflow: hidden; padding: 24px; display: grid; gap: 8px; align-content: start; transition: opacity .7s ease, transform .3s, border-color .3s; }   /* opacity .7s as .reveal: this rule comes after it and replaces its transition */
 .area:hover { transform: translateY(-6px); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }

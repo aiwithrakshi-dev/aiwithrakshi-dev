@@ -79,6 +79,22 @@ class Hero(unittest.TestCase):
                 self.assertIsNotNone(rule, f'hero.py has no .{cls} rule')
                 self.assertIn(resting, rule.group(1).split(';'), f'.{cls} no longer starts hidden or off the card')
 
+    def test_the_day_and_time_chips_are_lit_for_2_s_each_one_after_another_in_the_order_shown(self):
+        # The "selected" copy of a chip shows for the first part of its cycle; its negative delay moves that window, so chip i
+        # is lit from 2*i s to 2*i + 2 s: the slots follow one another, with no gap and no overlap, in the order they are written.
+        css = ''.join(self.doc.css)
+        for cls, labels in (('sel', ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']),
+                            ('selt', ['9 AM', '10 AM', '11 AM', '12 PM', '1 PM', '2 PM', '3 PM'])):
+            with self.subTest(chips=cls):
+                cycle = float(re.search(r'\.' + cls + r'\{[^}]*animation:' + cls + r' ([\d.]+)s', css).group(1))
+                lit = float(re.search(r'@keyframes ' + cls + r'\{0%\{opacity:1\}([\d.]+)%', css).group(1)) / 100 * cycle
+                chips = re.findall(r'<g class="' + cls + r'" style="animation-delay:(-?\d+)s"><rect[^>]*/><text[^>]*>([^<]*)</text></g>', self.svg)
+                self.assertEqual([label for _, label in chips], labels)
+                self.assertAlmostEqual(lit, 2, places=3)
+                self.assertEqual(cycle, 2 * len(labels))   # the windows fill the whole cycle, so the last one is followed by the first
+                for i, (delay, label) in enumerate(chips):
+                    self.assertEqual(int(delay) % cycle, 2 * i, f'{label} is not lit from {2 * i} s')
+
     def test_the_readme_alt_text_is_the_panel_label(self):
         with open(os.path.join(kit.HERE, '..', 'README.md'), encoding='utf-8') as f:
             alt = re.search(r'<img src="assets/profile/hero\.svg" alt="([^"]*)"', f.read())

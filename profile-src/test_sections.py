@@ -10,6 +10,7 @@ The panels are built in memory with Doc.render(''), so no fonts are embedded and
 looked at, never changed. They need fonttools and brotli (see build.sh): without fonttools they are all skipped, without brotli only
 the command-line check that really builds a panel is, because it embeds the .woff2 fonts.
 """
+import html
 import importlib.util
 import json
 import os
@@ -93,6 +94,21 @@ class ReducedMotion(unittest.TestCase):
         doc, _ = sections.code()
         rule = re.search(r'\.type\{([^}]*)\}', doc.render('')).group(1)
         self.assertIn('transform:scaleX(0)', rule)  # else the white cover hides every line of code when animations are off
+
+
+class CodePanel(unittest.TestCase):
+    def test_the_caret_and_the_status_bar_both_sit_just_after_the_last_line_of_code(self):
+        svg = sections.code()[0].render('')
+        gutter = [int(n) for n in re.findall(r'text-anchor="end" class="m" font-size="12" [^>]*>(\d+)</text>', svg)]
+        self.assertEqual(gutter, list(range(1, len(gutter) + 1)))   # one line number per line, counted from 1
+        x, y, markup = re.findall(r'<text x="([\d.]+)" y="([\d.]+)" class="m" font-size="13" xml:space="preserve"[^>]*>(.*?)</text>', svg)[-1]
+        chars = len(html.unescape(re.sub(r'<[^>]+>', '', markup)))   # the last line of code, as typed
+        # the status bar says what an editor would: line n, and column n + 1 after n characters
+        self.assertEqual(re.search(r'Ln (\d+), Col (\d+)', svg).groups(), (str(len(gutter)), str(chars + 1)))
+        # the caret waits one character width (13 px monospace: 7.8 px) per character after the start of that line, level with it
+        caret = re.search(r'<rect class="caret" x="([\d.]+)" y="([\d.]+)"', svg)
+        self.assertAlmostEqual(float(caret.group(1)), float(x) + chars * 7.8, delta=0.06)
+        self.assertEqual(float(caret.group(2)), float(y) - 13)
 
 
 class Stack(unittest.TestCase):

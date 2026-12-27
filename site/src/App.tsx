@@ -105,6 +105,7 @@ const NAV = [
 function Nav() {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState('home')
+  const [bottom, setBottom] = useState(false)
   const navRef = useRef<HTMLElement>(null)
   const burgerRef = useRef<HTMLButtonElement>(null)
   // On a phone the menu opens over the page: Escape closes it. If focus was inside the nav it would be lost when the
@@ -126,6 +127,16 @@ function Nav() {
     NAV.forEach(n => { const el = document.getElementById(n.id); if (el) io.observe(el) })
     return () => io.disconnect()
   }, [])
+  // The observer marks the section across the middle of the window, and in a window about 1500 px tall or more the Contact section
+  // is never there, even with the page scrolled to its end: "AI Stack" stayed current. At the very end the last link is current.
+  useEffect(() => {
+    const check = () => setBottom(window.scrollY > 0 && Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 1)
+    check()
+    window.addEventListener('scroll', check, { passive: true })
+    window.addEventListener('resize', check)
+    return () => { window.removeEventListener('scroll', check); window.removeEventListener('resize', check) }
+  }, [])
+  const current = bottom ? NAV[NAV.length - 1].id : active
   return (
     <header className="nav-wrap">
       <nav ref={navRef} className="nav glass" aria-label="Main">
@@ -136,7 +147,7 @@ function Nav() {
         <ul id="nav-menu" className={open ? 'open' : ''}>
           {NAV.map(n => (
             <li key={n.id}>
-              <a href={`#${n.id}`} className={active === n.id ? 'on' : ''} aria-current={active === n.id ? 'location' : undefined} onClick={() => setOpen(false)}>{n.label}</a>
+              <a href={`#${n.id}`} className={current === n.id ? 'on' : ''} aria-current={current === n.id ? 'location' : undefined} onClick={() => setOpen(false)}>{n.label}</a>
             </li>
           ))}
         </ul>

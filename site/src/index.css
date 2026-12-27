@@ -286,6 +286,9 @@ button { font: inherit; color: inherit; }
      both (Highlight as a background gets a white backplate over it, so the label cannot be read), so they looked like their
      neighbours. An underline is kept and takes the text colour. */
   .nav ul a.on, .cats button.on { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  /* The logo tile is white so that dark logos (GitHub, Cursor, ElevenLabs, ...) show on it. Forced colours turn that white into
+     Canvas, and in a dark theme those logos then disappear into it; the tile keeps its own colours. */
+  .tool-logo { forced-color-adjust: none; }
 }
 .nav { background: linear-gradient(160deg, rgba(30,32,42,.94), rgba(12,13,18,.96)); }
 

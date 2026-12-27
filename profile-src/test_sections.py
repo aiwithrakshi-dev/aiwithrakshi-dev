@@ -111,6 +111,39 @@ class CodePanel(unittest.TestCase):
         self.assertEqual(float(caret.group(2)), float(y) - 13)
 
 
+class EndlessStrips(unittest.TestCase):
+    """The logo strips on the stack panel and the card strips on the showcase panel slide for ever: a CSS animation moves the strip
+    by one span and then starts again. That only looks endless if the first and last frame of a cycle are the same picture, so
+    whatever is in the 1200 px panel at one end of the slide has to be in it, in the same place, at the other."""
+
+    @staticmethod
+    def frames(svg, strip, reach):
+        """(what is in the panel when the slide starts, when it ends) for the strip with this class: sets of (what, x)."""
+        root = ET.fromstring(svg)
+        ns = '{http://www.w3.org/2000/svg}'
+        shift = re.search(r'@keyframes ' + strip + r'\{from\{transform:translateX\((-?[\d.]+)px\)\}to\{transform:translateX\((-?[\d.]+)px\)\}\}', svg)
+        group = next(g for g in root.iter(ns + 'g') if g.get('class') == strip)
+        items = [(u.get('href'), float(u.get('x'))) for u in group.iter(ns + 'use')]
+        # an item reaches `reach` px to the right of its x, so it is in the panel from -reach up to 1200
+        return [{(what, round(x + float(t), 2)) for what, x in items if -reach < x + float(t) < 1200} for t in shift.groups()]
+
+    def test_the_first_and_last_frame_of_each_stack_row_are_the_same_picture(self):
+        svg = sections.stack()[0].render('')
+        for strip in ('mq0', 'mq1', 'mq2'):
+            with self.subTest(strip=strip):
+                first, last = self.frames(svg, strip, 188)   # a chip is 188 px wide
+                self.assertTrue(first)
+                self.assertEqual(sorted(first ^ last), [], 'what is in the panel changes when the strip starts again')
+
+    def test_the_first_and_last_frame_of_each_showcase_row_are_the_same_picture(self):
+        svg = sections.showcase()[0].render('')
+        for strip, card_width in (('sh0', 320), ('sh1', 150)):
+            with self.subTest(strip=strip):
+                first, last = self.frames(svg, strip, card_width)
+                self.assertTrue(first)
+                self.assertEqual(sorted(first ^ last), [], 'what is in the panel changes when the strip starts again')
+
+
 class Stack(unittest.TestCase):
     def test_the_premium_tool_count_in_the_heading_is_the_number_of_logos(self):
         with open(os.path.join(kit.INPUT, 'logos.json'), encoding='utf-8') as f:

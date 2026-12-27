@@ -284,7 +284,9 @@ def stack() -> tuple[Doc, str]:
         d.defs.append(f'<image id="L{i}" href="data:image/webp;base64,{l["w"]}" width="22" height="22"/>')
     # Three rows of chips (every third logo each) scroll sideways for ever. A row is drawn twice, side by side, and slides by
     # exactly one copy (`span`), so at the end of a cycle the second copy sits where the first one started and the loop has no
-    # jump. Rows 0 and 2 slide left, row 1 slides right, and each row takes 12 s longer than the one before, so they drift apart.
+    # jump. The row's last chip is also drawn once more to the left of X0 (j = -1): when a cycle starts again it is what fills the
+    # panel's left edge, which was empty then although the last chip had been showing there just before. Rows 0 and 2 slide left,
+    # row 1 slides right, and each row takes 12 s longer than the one before, so they drift apart.
     rows = [logos[0::3], logos[1::3], logos[2::3]]
     CW_, CH, GAP = 188, 54, 12
     top = y + 58
@@ -298,16 +300,16 @@ def stack() -> tuple[Doc, str]:
         dur = 70 + r * 12
         d.css.append(f'.mq{r}{{animation:mq{r} {dur}s linear infinite}}@keyframes mq{r}{{from{{transform:translateX({0 if r % 2 == 0 else -span}px)}}to{{transform:translateX({-span if r % 2 == 0 else 0}px)}}}}')
         chips = []
-        for rep in range(2):
-            for k, l in enumerate(row):
-                cx = X0 + (rep * len(row) + k) * (CW_ + GAP)
-                idx = logos.index(l)
-                dark = l.get('b') == '#000000'
-                chips.append(f'<rect x="{cx}" y="{ry}" width="{CW_}" height="{CH}" rx="16" fill="#fff" fill-opacity=".9" stroke="{INK}" stroke-opacity=".07"/>'
-                             f'<rect x="{cx + 10}" y="{ry + 10}" width="34" height="34" rx="10" fill="{"#000" if dark else "#fff"}" stroke="{INK}" stroke-opacity=".08"/>'
-                             f'<use href="#L{idx}" x="{cx + 16}" y="{ry + 16}"/>'
-                             f'<text x="{cx + 54}" y="{ry + 25}" class="b" font-weight="600" font-size="13" fill="{INK}">{esc(l["n"])}</text>'
-                             f'<text x="{cx + 54}" y="{ry + 41}" class="b" font-weight="500" font-size="11" fill="{cmap.get(l["c"], BLUE)}">{esc(l["c"])}</text>')
+        for j in range(-1, 2 * len(row)):
+            l = row[j % len(row)]
+            cx = X0 + j * (CW_ + GAP)
+            idx = logos.index(l)
+            dark = l.get('b') == '#000000'
+            chips.append(f'<rect x="{cx}" y="{ry}" width="{CW_}" height="{CH}" rx="16" fill="#fff" fill-opacity=".9" stroke="{INK}" stroke-opacity=".07"/>'
+                         f'<rect x="{cx + 10}" y="{ry + 10}" width="34" height="34" rx="10" fill="{"#000" if dark else "#fff"}" stroke="{INK}" stroke-opacity=".08"/>'
+                         f'<use href="#L{idx}" x="{cx + 16}" y="{ry + 16}"/>'
+                         f'<text x="{cx + 54}" y="{ry + 25}" class="b" font-weight="600" font-size="13" fill="{INK}">{esc(l["n"])}</text>'
+                         f'<text x="{cx + 54}" y="{ry + 41}" class="b" font-weight="500" font-size="11" fill="{cmap.get(l["c"], BLUE)}">{esc(l["c"])}</text>')
         d.add(f'<g class="mq{r}">{"".join(chips)}</g>')
     d.add('</g>')
     return d, 'stack.svg'
@@ -379,15 +381,17 @@ def showcase() -> tuple[Doc, str]:
               f'<text x="{X0 + (tw(title, 19, .5) + 14)}" y="{y - 20}" class="b" font-size="13.5" fill="{MUTED}">{esc(sub)}</text></g>')
         # The same endless strip: the five cards are repeated and the strip slides by one `span`, the width of five cards.
         # `copies` is ceil(1200 / span) + 1 (-(-a // b) is ceil(a / b)): enough cards to cover the 1200 px panel at every point
-        # of the slide, whichever way it goes. The film row slides left, the avatar row right.
+        # of the slide, whichever way it goes. The fifth card is also drawn once more to the left of X0 (k = -1): when a cycle starts
+        # again it is what fills the panel's left edge, which was empty then although it had been showing there just before.
+        # The film row slides left, the avatar row right.
         span = 5 * (w + gap)
         d.css.append(f'.sh{r}{{animation:sh{r} {dur}s linear infinite}}@keyframes sh{r}{{from{{transform:translateX({0 if r == 0 else -span}px)}}to{{transform:translateX({-span if r == 0 else 0}px)}}}}')
         cards = []
         copies = -(-1200 // span) + 1
-        for k in range(5 * copies):
+        for k in range(-1, 5 * copies):
             i = k % 5 + 1
             x = X0 + k * (w + gap)
-            cid = f'c{kind}{k}'
+            cid = f'c{kind}{k + 1}'
             d.defs.append(f'<clipPath id="{cid}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="18"/></clipPath>')
             cards.append(f'<g clip-path="url(#{cid})"><use href="#{kind}{i}" x="{x}" y="{y}"/><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#shade)"/></g>'
                          f'<rect x="{x + .5}" y="{y + .5}" width="{w - 1}" height="{h - 1}" rx="17.5" fill="none" stroke="#fff" stroke-opacity=".25"/>'

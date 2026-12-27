@@ -45,7 +45,17 @@ function useReveal() {
 
 function useClock() {
   const [now, setNow] = useState(() => new Date())
-  useEffect(() => { const t = setInterval(() => setNow(new Date()), 30_000); return () => clearInterval(t) }, [])
+  // Update just after each minute begins. A fixed 30 s interval starts when the page loads, so the minute shown could be up to
+  // 30 s behind. Each delay is worked out from the clock, so a timer that fires late or early corrects itself; 50 ms past the
+  // minute keeps an early timer from reading the old minute again.
+  useEffect(() => {
+    let t = 0
+    const next = () => {
+      t = window.setTimeout(() => { setNow(new Date()); next() }, 60_000 - (Date.now() % 60_000) + 50)
+    }
+    next()
+    return () => window.clearTimeout(t)
+  }, [])
   const fmt = new Intl.DateTimeFormat('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' })
   const hour = Number(new Intl.DateTimeFormat('en-IN', { hour: 'numeric', hour12: false, timeZone: 'Asia/Kolkata' }).format(now))
   return { time: fmt.format(now), hour }

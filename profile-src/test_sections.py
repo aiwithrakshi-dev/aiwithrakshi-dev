@@ -1,6 +1,7 @@
 """Checks on the panels that sections.py draws: each one builds, is well-formed XML, has working internal references and
 points at an SVG that is committed in assets/profile/. The README is checked the other way round: it must embed every
-committed SVG, with an alt text, and the number of premium tools must read the same in the panels, the README, llms.txt and site/.
+committed SVG, with an alt text. The text copies of the panels (the README's "Read as text", llms.txt, site/src/data/profile.ts) must
+say what the panels say: the number of premium tools, the skills, services, facts about me and products.
 
 Run from the repository root (or from profile-src/):
 
@@ -196,12 +197,19 @@ class Readme(unittest.TestCase):
                 self.assertGreater(len(alt.group(1).strip()), 10)
 
 
+def read_repo_file(case, *path):
+    """The text of a file in the repository, given as path parts from the root; skips the test if the checkout does not have it."""
+    full = os.path.join(kit.HERE, '..', *path)
+    if not os.path.isfile(full):
+        case.skipTest(f'{os.path.join(*path)} is not in this checkout')
+    with open(full, encoding='utf-8') as f:
+        return f.read()
+
+
 class PremiumToolCount(unittest.TestCase):
     """The number of premium tools is the number of entries in input/logos.json, and it is typed by hand in the other panels, the
     README, llms.txt and the earlier React site (profile-src/README.md, "Adding or removing a tool"). A tool added to logos.json
     without the other places following would leave them saying a different number."""
-
-    ROOT = os.path.join(kit.HERE, '..')
 
     @classmethod
     def setUpClass(cls):
@@ -209,11 +217,7 @@ class PremiumToolCount(unittest.TestCase):
             cls.count = len(json.load(f))
 
     def read(self, *path):
-        full = os.path.join(self.ROOT, *path)
-        if not os.path.isfile(full):
-            self.skipTest(f'{os.path.join(*path)} is not in this checkout')
-        with open(full, encoding='utf-8') as f:
-            return f.read()
+        return read_repo_file(self, *path)
 
     def test_the_panels_say_the_number_of_logos(self):
         for name in ('about', 'code', 'stack'):
@@ -239,6 +243,75 @@ class PremiumToolCount(unittest.TestCase):
         heading = re.findall(r'<CountUp to=\{(\d+)\} /> premium', self.read('site', 'src', 'App.tsx'))
         self.assertEqual(heading, [str(self.count)], 'the heading of the AI stack section in site/src/App.tsx')
         self.assertEqual(len(json.loads(self.read('site', 'public', 'data', 'tools.json'))), self.count, 'site/public/data/tools.json')
+
+
+class TextCopies(unittest.TestCase):
+    """The README's "Read as text" part and llms.txt say again, in plain text, what the panels draw, and site/src/data/profile.ts
+    holds the earlier site's copy of the same sentences. The panels are the reference; a copy that drifts from them (the README once
+    listed "motion" where the Skills panel says "Motion & micro-interactions") tells the visitor something else."""
+
+    @staticmethod
+    def norm(text):
+        """Lower case, `&` read as "and" (llms.txt writes both), no markdown emphasis, one space between words."""
+        return re.sub(r'\s+', ' ', html.unescape(text).replace('&', ' and ').replace('*', '')).strip().lower()
+
+    @staticmethod
+    def panel_texts(name):
+        """The text of each <text> element of the panel, unescaped, in drawing order."""
+        return [html.unescape(t) for t in re.findall(r'<text[^>]*>([^<]*)</text>', getattr(sections, name)()[0].render(''))]
+
+    def line(self, text, start):
+        found = [l for l in text.splitlines() if l.startswith(start)]
+        self.assertEqual(len(found), 1, f'expected one line starting {start!r}')
+        return found[0]
+
+    def test_the_skills_in_the_readme_and_llms_txt_are_the_chips_of_the_skills_panel(self):
+        chips = re.findall(r'font-size="12.5" fill="[^"]+">([^<]+)</text>', sections.skills()[0].render(''))
+        self.assertTrue(chips, 'no skill chips found in the Skills panel')
+        readme = self.norm(self.line(read_repo_file(self, 'README.md'), '**Skills:**'))
+        llms = self.norm(self.line(read_repo_file(self, 'llms.txt'), '- [About]'))
+        for chip in map(self.norm, map(html.unescape, chips)):
+            with self.subTest(chip=chip):
+                self.assertIn(chip, readme, 'README.md, "Skills"')
+                self.assertIn(chip, llms, 'llms.txt, "About"')
+
+    def test_the_six_services_are_the_same_in_every_copy_and_in_the_same_order(self):
+        panel = [html.unescape(t) for t in re.findall(r'class="d" font-size="19" [^>]*>([^<]+)</text>', sections.work()[0].render(''))]
+        self.assertEqual(len(panel), 6, panel)
+        readme = self.line(read_repo_file(self, 'README.md'), '**What I work on:**').split(':**', 1)[1]
+        self.assertEqual([t.strip() for t in readme.split('·')], panel, 'README.md, "What I work on"')
+        llms = read_repo_file(self, 'llms.txt').split('## Services', 1)[1].split('\n##', 1)[0]
+        self.assertEqual(re.findall(r'^\d\. ([^:]+):', llms, re.M), panel, 'llms.txt, "Services"')
+        areas = re.search(r'export const areas\b.*?\n\]', read_repo_file(self, 'site', 'src', 'data', 'profile.ts'), re.S).group(0)
+        self.assertEqual(re.findall(r"title: '([^']+)'", areas), panel, 'site/src/data/profile.ts, areas')
+
+    def test_the_six_facts_about_me_are_the_same_in_the_panel_the_readme_and_the_site(self):
+        ts = read_repo_file(self, 'site', 'src', 'data', 'profile.ts')
+        facts = re.findall(r"'([^']+)'", re.search(r'about: \[(.*?)\n  \],', ts, re.S).group(1))
+        self.assertEqual(len(facts), 6, facts)
+        panel = self.norm(' '.join(self.panel_texts('about')))   # a long fact is drawn as several lines of text
+        readme = read_repo_file(self, 'README.md').split('**About me**', 1)[1].split('\n\n', 1)[0]
+        bullets = [self.norm(b.split(' ', 2)[2]) for b in readme.strip().splitlines()]   # "- <emoji> text"
+        for fact, bullet in zip(facts, bullets):
+            with self.subTest(fact=fact):
+                self.assertIn(self.norm(fact), panel, 'the About panel')
+                self.assertEqual(bullet, self.norm(fact).rstrip('.'), 'README.md, "About me"')
+        self.assertEqual(len(bullets), len(facts))
+
+    def test_the_products_are_the_same_in_the_panel_the_readme_llms_txt_and_the_site(self):
+        ts = read_repo_file(self, 'site', 'src', 'data', 'profile.ts')
+        products = re.findall(r"name: '([^']+)', kind: '[^']*', blurb: '([^']+)', status: '([^']+)'", ts)
+        self.assertEqual([name for name, _, _ in products], ['ContentBrisk', 'Adsynthra'])
+        panel = self.panel_texts('products')
+        readme = self.norm(self.line(read_repo_file(self, 'README.md'), '**Products:**'))
+        llms = self.norm(read_repo_file(self, 'llms.txt').split('## Products', 1)[1].split('\n##', 1)[0])
+        for name, blurb, status in products:
+            with self.subTest(product=name):
+                for part in (name, blurb, status):
+                    self.assertIn(part, panel, 'the Products panel')
+                for copy, where in ((readme, 'README.md'), (llms, 'llms.txt')):
+                    for part in (name, blurb.rstrip('.'), status):
+                        self.assertIn(self.norm(part), copy, where)
 
 
 class Card(unittest.TestCase):

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type FocusEvent } from 'react'
 import { profile, areas, products, process } from './data/profile'
 type Tool = { n: string; d: string; c: string; l?: string; b?: string }
 const BASE = import.meta.env.BASE_URL
@@ -382,6 +382,20 @@ function useTools() {
   return { tools, status }
 }
 
+/* On a phone the category buttons are one row that scrolls sideways. Moving focus to a button that sticks out of that row only
+   scrolls it into view if none of it is visible (Chromium), so a button could be focused with just its first letters showing and
+   its focus ring cut off. With the keyboard, a button that sticks out is brought in, to the row's left edge: that is where the
+   row's scroll snapping (scroll-snap-align: start) would put it, so the snapping does not move it back out. */
+function showWholeButton(e: FocusEvent<HTMLButtonElement>) {
+  const button = e.currentTarget
+  const row = button.parentElement
+  // Not for a click or tap: the button would slide out from under the pointer before the click lands on it
+  if (!row || !button.matches(':focus-visible')) return
+  const buttonBox = button.getBoundingClientRect()
+  const rowBox = row.getBoundingClientRect()
+  if (buttonBox.left < rowBox.left || buttonBox.right > rowBox.right) button.scrollIntoView({ block: 'nearest', inline: 'start' })
+}
+
 function Stack() {
   const { tools, status } = useTools()
   const [q, setQ] = useState('')
@@ -418,7 +432,7 @@ function Stack() {
         </label>
         <div className="cats" role="group" aria-label="Categories">
           {cats.map(c => (
-            <button key={c} aria-pressed={cat === c} className={cat === c ? 'on' : ''} onClick={() => setCat(c)}>
+            <button key={c} aria-pressed={cat === c} className={cat === c ? 'on' : ''} onFocus={showWholeButton} onClick={() => setCat(c)}>
               {c} <small>{c === 'All' ? tools.length : tools.filter(t => t.c === c).length}</small>
             </button>
           ))}

@@ -44,10 +44,10 @@ python3 -m unittest discover -s profile-src
 
 The tests build every panel in memory, check that it is well-formed XML with no dangling `url(#id)`, that it loads nothing
 from outside and that it points at an SVG committed in `assets/profile/`, and they tie the "premium AI tools" count in the stack
-panel's heading to the number of entries in `input/logos.json`. They also check that the profile [README](../README.md) shows every
-SVG committed in `assets/profile/`, each with an alt text. A few checks run `sections.py` and `hero.py` as programs, from a copy of
-`profile-src/` in a temporary folder (the panel names on the command line; a `logo.svg` with no path data), so nothing is written
-under `assets/`. Without `fonttools` every test is skipped;
+panel's heading, and every other place that states it, to the number of entries in `input/logos.json`. They also check that the
+profile [README](../README.md) shows every SVG committed in `assets/profile/`, each with an alt text. A few checks run
+`sections.py` and `hero.py` as programs, from a copy of `profile-src/` in a temporary folder (the panel names on the command
+line; a `logo.svg` with no path data), so nothing is written under `assets/`. Without `fonttools` every test is skipped;
 without `brotli` only the tests that embed the `.woff2` fonts are: the `finish()` tests and the command-line check that builds a
 panel.
 
@@ -75,7 +75,10 @@ After changing the list:
 
 1. Update the number in the heading and in the text alternative at the top of `stack()`. `test_sections.py` fails until both
    equal the number of entries.
-2. The same number is typed by hand in other places that the tests do not check: the `about` and `code` panels in `sections.py`,
-   [`README.md`](../README.md), [`llms.txt`](../llms.txt) and the site in `site/`. Find them with
-   `grep -rnw 91 README.md llms.txt profile-src/*.py site/src` (use the old number).
+2. The same number is typed by hand in other places: the `about` and `code` panels in `sections.py`, [`README.md`](../README.md),
+   [`llms.txt`](../llms.txt) and the site in `site/` (`src/data/profile.ts`, and the heading in `src/App.tsx`). Find them with
+   `grep -rnw 91 README.md llms.txt profile-src/*.py site/src` (use the old number). `test_sections.py` fails until they all say
+   the new number, except for the sentence on the About panel's "300+ AI tools" card, which it does not read.
+   The site keeps its own copy of the tool list, `site/public/data/tools.json` ([`site/README.md`](../site/README.md) describes
+   its keys); add or remove the same tool there, because the tests also compare its length with this file's.
 3. Rebuild with `python3 profile-src/sections.py stack` and run the tests.

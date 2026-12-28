@@ -327,3 +327,10 @@ button { font: inherit; color: inherit; }
 html { scroll-padding-top: 132px; }
 .stack-controls { background: linear-gradient(160deg, rgba(30,32,42,.97), rgba(12,13,18,.98)); }
 @media (max-width: 600px) { html { scroll-padding-top: 124px; } .stat b { font-size: min(44px, 40cqw); } }
+/* In a window this short (a phone on its side, or a laptop at 400% zoom, about 320 x 200 CSS px) the floating nav and the room kept for it
+   below it (scroll-padding-top) took most of it. The nav stays at the top of the page instead and scrolls away with it. "relative" keeps
+   it the box that the open phone menu hangs from, and its top: 12px, so it sits where it did at the top of the page. */
+@media (max-height: 420px) {
+  .nav-wrap { position: relative; }
+  html { scroll-padding-top: 16px; }
+}

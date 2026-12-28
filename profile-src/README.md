@@ -47,11 +47,11 @@ from outside and that it points at an SVG committed in `assets/profile/`, and th
 panel's heading, and every other place that states it, to the number of entries in `input/logos.json`. They also check that the
 profile [README](../README.md) shows every SVG committed in `assets/profile/`, each with an alt text, and that its "Read as text"
 part, [`llms.txt`](../llms.txt) and `site/src/data/profile.ts` say what the panels say (the skills, the six services, the facts
-about me, the two products). A few checks run
+about me, the two products, the handles on the six find-me cards). A few checks run
 `sections.py` and `hero.py` as programs, from a copy of `profile-src/` in a temporary folder (the panel names on the command
-line; a `logo.svg` with no path data), so nothing is written under `assets/`. Without `fonttools` every test is skipped;
-without `brotli` only the tests that embed the `.woff2` fonts are: the `finish()` tests and the command-line check that builds a
-panel.
+line, `cards` among them; a `logo.svg` with no path data), so nothing is written under `assets/`. Without `fonttools` every test
+is skipped; without `brotli` only the tests that embed the `.woff2` fonts are: the `finish()` tests and the two command-line
+checks that build panels.
 
 ## Changing a panel
 

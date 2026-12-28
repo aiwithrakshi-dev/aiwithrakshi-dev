@@ -51,7 +51,7 @@ I help businesses put AI to work: automation, AI calling agents, custom software
 - 🎬 **3.2M+ Reel plays** on @aiwithrakshi.global, with a top Reel at 1.6M
 - 🗣️ Teaching AI in Kannada for Karnataka creators, SME owners and students
 
-**Skills:** UI design (visual design, design systems, Figma, Framer, motion, responsive layouts) · UX design (user flows, wireframes, prototyping, information architecture, UX research, usability reviews) · Development (React & TypeScript, PWAs & mobile apps, Supabase, n8n automation, AI agents & voice, APIs & integrations)
+**Skills:** UI design (visual design, design systems, Figma, Framer, motion & micro-interactions, responsive layouts) · UX design (user flows, wireframes, prototyping, information architecture, UX research, usability reviews) · Development (React & TypeScript, PWAs & mobile apps, Supabase, n8n automation, AI agents & voice, APIs & integrations)
 
 **What I work on:** AI Automation · AI Calling Agents · Web & App Development · Custom Software · AI Content Production · AI Education
 

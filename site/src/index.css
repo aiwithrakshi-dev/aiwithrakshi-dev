@@ -245,6 +245,9 @@ button { font: inherit; color: inherit; }
 }
 @media (max-width: 860px) {
   .nav ul { display: none; position: absolute; top: calc(100% + 8px); left: 16px; right: 16px; flex-direction: column; padding: 10px; border-radius: 24px; background: #101219; border: 1px solid var(--line); }
+  /* The menu hangs below the sticky bar, so it cannot be scrolled with the page: in a short window (a phone on its side) the last links
+     were below the screen and could not be reached. It scrolls inside itself instead (the scroll padding keeps a focused link's ring in view). */
+  .nav ul { max-height: calc(100vh - 140px); max-height: calc(100dvh - 140px); overflow-y: auto; overscroll-behavior: contain; scroll-padding: 8px; }
   .nav ul.open { display: flex; }
   .burger { display: flex; }
   .nav { justify-content: space-between; }

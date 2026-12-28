@@ -386,6 +386,19 @@ function Stack() {
   const { tools, status } = useTools()
   const [q, setQ] = useState('')
   const [cat, setCat] = useState('All')
+  // The search and category bar sticks under the nav while the tools scroll beneath it, and its height depends on how the
+  // category buttons wrap. When the keyboard moves focus to a tool above the bar's bottom edge (Shift+Tab up the grid), the browser
+  // scrolls the tool only as far as the page's scroll-padding, which leaves it behind the bar. A scroll margin the height of the
+  // bar keeps a focused tool clear of it.
+  const controlsRef = useRef<HTMLDivElement>(null)
+  const [controlsH, setControlsH] = useState(0)
+  useEffect(() => {
+    const el = controlsRef.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setControlsH(el.offsetHeight))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
   const cats = useMemo(() => ['All', ...Array.from(new Set(tools.map(t => t.c)))], [tools])
   const shown = tools.filter(t => (cat === 'All' || t.c === cat) && t.n.toLowerCase().includes(q.trim().toLowerCase()))
   const noMatch = `No tools match “${q}”.`
@@ -398,7 +411,7 @@ function Stack() {
         <span className="tag">My AI stack</span>
         <h2 className="display"><CountUp to={91} /> premium tools I <em className="serif">use</em></h2>
       </header>
-      <div className="stack-controls glass">
+      <div ref={controlsRef} className="stack-controls glass">
         <label className="search">
           <span className="sr">Search tools</span>
           <input type="search" placeholder="Search tools…" value={q} onChange={e => setQ(e.target.value)} />
@@ -414,7 +427,7 @@ function Stack() {
       <ul className="tool-grid">
         {shown.map(t => (
           <li key={t.n}>
-            <a href={`https://${t.d}`} target="_blank" rel="noopener noreferrer" className="tool glass">
+            <a href={`https://${t.d}`} target="_blank" rel="noopener noreferrer" className="tool glass" style={{ scrollMarginTop: controlsH + 16 }}>
               <span className="tool-logo" style={t.b ? { background: t.b } : undefined}>
                 {t.l ? <img src={t.l} alt="" loading="lazy" width="36" height="36" /> : <b>{t.n[0]}</b>}
               </span>

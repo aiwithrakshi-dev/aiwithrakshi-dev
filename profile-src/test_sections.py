@@ -1,6 +1,6 @@
 """Checks on the panels that sections.py draws: each one builds, is well-formed XML, has working internal references and
 points at an SVG that is committed in assets/profile/. The README is checked the other way round: it must embed every
-committed SVG, with an alt text.
+committed SVG, with an alt text, and the number of premium tools must read the same in the panels, the README, llms.txt and site/.
 
 Run from the repository root (or from profile-src/):
 
@@ -194,6 +194,51 @@ class Readme(unittest.TestCase):
                 alt = re.search(r'\balt="([^"]*)"', attrs)
                 self.assertIsNotNone(alt, f'{name} has no alt attribute')
                 self.assertGreater(len(alt.group(1).strip()), 10)
+
+
+class PremiumToolCount(unittest.TestCase):
+    """The number of premium tools is the number of entries in input/logos.json, and it is typed by hand in the other panels, the
+    README, llms.txt and the earlier React site (profile-src/README.md, "Adding or removing a tool"). A tool added to logos.json
+    without the other places following would leave them saying a different number."""
+
+    ROOT = os.path.join(kit.HERE, '..')
+
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(kit.INPUT, 'logos.json'), encoding='utf-8') as f:
+            cls.count = len(json.load(f))
+
+    def read(self, *path):
+        full = os.path.join(self.ROOT, *path)
+        if not os.path.isfile(full):
+            self.skipTest(f'{os.path.join(*path)} is not in this checkout')
+        with open(full, encoding='utf-8') as f:
+            return f.read()
+
+    def test_the_panels_say_the_number_of_logos(self):
+        for name in ('about', 'code', 'stack'):
+            with self.subTest(panel=name):
+                doc, _ = getattr(sections, name)()
+                self.assertEqual(re.findall(r'(\d+) premium', doc.label), [str(self.count)], 'text alternative')
+        about = sections.about()[0].render('')
+        self.assertEqual(re.findall(r'>(\d+)</text><text[^>]*>Premium tools</text>', about), [str(self.count)], 'the stat on the about panel')
+        code = sections.code()[0].render('')
+        self.assertEqual(re.findall(r'premium</tspan><tspan[^>]*>: </tspan><tspan[^>]*>(\d+)</tspan>', code), [str(self.count)], 'the tools line of the code panel')
+
+    def test_the_readme_and_llms_txt_say_the_number_of_logos(self):
+        for name in ('README.md', 'llms.txt'):
+            with self.subTest(file=name):
+                said = re.findall(r'\b(\d+) premium', self.read(name))
+                self.assertTrue(said, f'{name} no longer mentions the premium tools')
+                self.assertEqual(sorted(set(said)), [str(self.count)])
+
+    def test_the_site_says_the_number_of_logos_and_lists_as_many_tools(self):
+        about = re.findall(r'\b(\d+) premium', self.read('site', 'src', 'data', 'profile.ts'))
+        self.assertTrue(about, 'site/src/data/profile.ts no longer mentions the premium tools')
+        self.assertEqual(sorted(set(about)), [str(self.count)])
+        heading = re.findall(r'<CountUp to=\{(\d+)\} /> premium', self.read('site', 'src', 'App.tsx'))
+        self.assertEqual(heading, [str(self.count)], 'the heading of the AI stack section in site/src/App.tsx')
+        self.assertEqual(len(json.loads(self.read('site', 'public', 'data', 'tools.json'))), self.count, 'site/public/data/tools.json')
 
 
 class Card(unittest.TestCase):

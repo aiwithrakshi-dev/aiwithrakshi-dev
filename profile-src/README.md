@@ -45,7 +45,9 @@ python3 -m unittest discover -s profile-src
 The tests build every panel in memory, check that it is well-formed XML with no dangling `url(#id)`, that it loads nothing
 from outside and that it points at an SVG committed in `assets/profile/`, and they tie the "premium AI tools" count in the stack
 panel's heading, and every other place that states it, to the number of entries in `input/logos.json`. They also check that the
-profile [README](../README.md) shows every SVG committed in `assets/profile/`, each with an alt text. A few checks run
+profile [README](../README.md) shows every SVG committed in `assets/profile/`, each with an alt text, and that its "Read as text"
+part, [`llms.txt`](../llms.txt) and `site/src/data/profile.ts` say what the panels say (the skills, the six services, the facts
+about me, the two products). A few checks run
 `sections.py` and `hero.py` as programs, from a copy of `profile-src/` in a temporary folder (the panel names on the command
 line; a `logo.svg` with no path data), so nothing is written under `assets/`. Without `fonttools` every test is skipped;
 without `brotli` only the tests that embed the `.woff2` fonts are: the `finish()` tests and the command-line check that builds a
@@ -57,6 +59,9 @@ panel.
 2. Rebuild that panel and open the SVG in a browser.
 3. The README gives each panel an alt text that sums up the text inside it: the heading and the facts that matter, not every chip
    and label (`stack.svg` lists every tool, its alt text only says how many). If you changed the heading or one of those facts, update the alt text.
+   The README's "Read as text" part repeats the skills, services, facts and products of the panels in plain text, `llms.txt`
+   the skills, services and products, and `site/src/data/profile.ts` the services, facts and products, so change them there
+   too: `test_sections.py` fails when they differ from the panel.
 
 ## Adding or removing a tool on the stack panel
 

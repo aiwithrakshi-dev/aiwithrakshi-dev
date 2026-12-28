@@ -204,7 +204,7 @@ button { font: inherit; color: inherit; }
 .tool-logo b { color: #0b0d12; font-size: 22px; }
 .tool-name { font-weight: 700; font-size: 14px; }
 .tool-cat { font-size: 11px; color: var(--muted); }
-.empty { text-align: center; color: var(--muted); padding: 30px; }
+.empty { text-align: center; color: var(--muted); padding: 30px; overflow-wrap: anywhere; }   /* a long word typed in the search box (a pasted address) would otherwise run off the edge of the screen */
 .fine { text-align: center; color: #7d8398; font-size: 12px; margin-top: 22px; }
 
 .collab { display: grid; grid-template-columns: 1.3fr .7fr; gap: 24px; align-items: center; padding: 36px; overflow: hidden;

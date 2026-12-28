@@ -165,7 +165,10 @@ class Doc:
 
 
 def page(doc: Doc, blobs: Iterable[tuple[float, float, float, str, float]], r: float = 28, bg: str = '#FFFFFF') -> str:
-    """Rounded white page with soft, drifting colour blobs (the site's background glow)."""
+    """Adds the page background to `doc`: a rounded rectangle the size of the document (corner radius `r`, filled with `bg`) with a
+    faint ink edge, and on it the soft colour blobs of the site's background glow. Each of `blobs` is (centre x, centre y, radius,
+    colour, fill opacity) and is drawn as a blurred circle that drifts (classes drift1 to drift3, in turn). Call it first, so that
+    everything else is painted over it. Returns the id of the clip path that keeps the blobs inside the rounded corners."""
     cid = doc.nid('pg')
     doc.defs.append(f'<clipPath id="{cid}"><rect width="{doc.w}" height="{doc.h}" rx="{r}"/></clipPath>')
     b = ''.join(f'<g class="drift{i % 3 + 1}"><circle cx="{x}" cy="{y}" r="{rad}" fill="{c}" fill-opacity="{op}" filter="url(#blur)"/></g>'
@@ -182,7 +185,9 @@ def eyebrow(x: float, y: float, text: str, color: str = MUTED, anchor: str = 'st
 
 
 def heading(x: float, y: float, plain: str, serif: str, size: float = 48, anchor: str = 'start', serif_color: str = BLUE) -> str:
-    """Inter Display heading with an Instrument Serif italic accent, like the site."""
+    """Inter Display heading with an Instrument Serif italic accent, like the site. `plain` is the first part, in ink; `serif` follows
+    it on the same line in `serif_color`, 4% larger. `size` is the font size of `plain` and `anchor` the SVG text-anchor.
+    Returns markup."""
     return (f'<text x="{x}" y="{y}" class="d" font-size="{size}" letter-spacing="{-0.04 * size:.2f}" fill="{INK}" text-anchor="{anchor}">'
             f'{esc(plain)}<tspan class="s" font-size="{size * 1.04:.1f}" letter-spacing="{-0.01 * size:.2f}" fill="{serif_color}">{esc(serif)}</tspan></text>')
 

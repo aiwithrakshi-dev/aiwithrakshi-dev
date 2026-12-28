@@ -9,7 +9,7 @@ Run from the repository root (or from profile-src/):
 
 The panels are built in memory with Doc.render(''), so no fonts are embedded and no file is written; assets/profile/ is only
 looked at, never changed. They need fonttools and brotli (see build.sh): without fonttools they are all skipped, without brotli only
-the command-line check that really builds a panel is, because it embeds the .woff2 fonts.
+the command-line checks that really build panels are, because they embed the .woff2 fonts.
 """
 import html
 import importlib.util
@@ -350,6 +350,26 @@ class CommandLine(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(os.listdir(self.out), ['about.svg'])
         self.assertIn('about.svg', r.stdout)
+
+    @unittest.skipUnless(HAS_BROTLI, 'building a panel embeds the .woff2 fonts, which needs brotli (pip install fonttools brotli)')
+    def test_the_find_me_cards_are_the_images_the_readme_shows_and_say_the_same_handles_as_it_and_the_site(self):
+        # The six cards are only listed inside sections.py's command line (python3 sections.py cards), so this is the one place they are built.
+        r = self.run_sections('cards')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        readme = read_repo_file(self, 'README.md')
+        alts = {file: html.unescape(alt) for file, alt in re.findall(r'<img src="assets/profile/(find-[^"]+\.svg)" alt="([^"]*)"', readme)}
+        profile = read_repo_file(self, 'site', 'src', 'data', 'profile.ts')
+        site_labels = ' '.join(re.findall(r"label: '([^']+)', url:", profile))
+        self.assertEqual(sorted(os.listdir(self.out)), sorted(alts), 'the cards built and the find-*.svg images in README.md differ')
+        for file in alts:
+            with self.subTest(card=file):
+                with open(os.path.join(self.out, file), encoding='utf-8') as f:
+                    label = ET.fromstring(f.read()).get('aria-label')  # "<small label>: <value>", see card()
+                value = label.rsplit(': ', 1)[1]
+                whole = re.compile(r'(?<![\w.])' + re.escape(value) + r'(?![\w.])')  # a whole word: "@AIwithRakshit" is not "@AIwithRakshith"
+                self.assertRegex(alts[file], whole, 'the alt text in README.md')
+                if value.startswith('@'):
+                    self.assertRegex(site_labels, whole, 'the links in site/src/data/profile.ts')
 
 
 if __name__ == '__main__':

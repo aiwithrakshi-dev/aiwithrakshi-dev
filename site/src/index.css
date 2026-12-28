@@ -188,6 +188,13 @@ button { font: inherit; color: inherit; }
 .process p { margin: 0; color: var(--muted); font-size: 15px; }
 
 .stack-controls { position: sticky; top: 136px; z-index: 10; padding: 12px; border-radius: 24px; margin-bottom: 16px; display: grid; gap: 10px; }
+/* In a short window (a phone on its side, a page zoomed to 200% or more) the nav bar and this bar would cover most or all of the screen
+   while the tools scroll under them: at 640 x 320 the bar's bottom edge is below the window's, so no tool could be seen. The bar then
+   scrolls with the page, and the scroll margin that Stack() gives each tool to clear a sticky bar (an inline style, hence !important) is dropped. */
+@media (max-height: 560px) {
+  .stack-controls { position: static; }
+  .tool { scroll-margin-top: 0 !important; }
+}
 .search input { width: 100%; min-height: 48px; padding: 0 18px; border-radius: 16px; border: 1px solid var(--line); background: #0d0f15; color: var(--ink); font-size: 16px; }
 .search input:focus { border-color: var(--violet); }
 /* The browser's own placeholder grey (#757575) is only 4.2:1 on this field's #0d0f15; --muted is 7.4:1 */

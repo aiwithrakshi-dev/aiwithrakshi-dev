@@ -11,6 +11,8 @@ The panels are built in memory with Doc.render(''), so no fonts are embedded and
 looked at, never changed. They need fonttools and brotli (see build.sh): without fonttools they are all skipped, without brotli only
 the command-line checks that really build panels are, because they embed the .woff2 fonts.
 """
+from __future__ import annotations
+
 import html
 import importlib.util
 import json
@@ -22,6 +24,8 @@ import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
+from collections.abc import Iterator
+from subprocess import CompletedProcess
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:
@@ -36,7 +40,7 @@ CARD = ('website', 'indigo', 'globe', 'Website', 'aiwithrakshith.tech', 'Visit t
 COMMITTED = os.path.join(kit.HERE, '..', 'assets', 'profile')
 
 
-def built():
+def built() -> Iterator[tuple[str, kit.Doc, str]]:
     """(label for the failure message, Doc, file name) for every panel and one card."""
     for name in PANELS:
         doc, file = getattr(sections, name)()
@@ -118,7 +122,7 @@ class EndlessStrips(unittest.TestCase):
     whatever is in the 1200 px panel at one end of the slide has to be in it, in the same place, at the other."""
 
     @staticmethod
-    def frames(svg, strip, reach):
+    def frames(svg: str, strip: str, reach: float) -> list[set[tuple[str | None, float]]]:
         """(what is in the panel when the slide starts, when it ends) for the strip with this class: sets of (what, x)."""
         root = ET.fromstring(svg)
         ns = '{http://www.w3.org/2000/svg}'
@@ -197,7 +201,7 @@ class Readme(unittest.TestCase):
                 self.assertGreater(len(alt.group(1).strip()), 10)
 
 
-def read_repo_file(case, *path):
+def read_repo_file(case: unittest.TestCase, *path: str) -> str:
     """The text of a file in the repository, given as path parts from the root; skips the test if the checkout does not have it."""
     full = os.path.join(kit.HERE, '..', *path)
     if not os.path.isfile(full):
@@ -216,7 +220,7 @@ class PremiumToolCount(unittest.TestCase):
         with open(os.path.join(kit.INPUT, 'logos.json'), encoding='utf-8') as f:
             cls.count = len(json.load(f))
 
-    def read(self, *path):
+    def read(self, *path: str) -> str:
         return read_repo_file(self, *path)
 
     def test_the_panels_say_the_number_of_logos(self):
@@ -251,16 +255,16 @@ class TextCopies(unittest.TestCase):
     listed "motion" where the Skills panel says "Motion & micro-interactions") tells the visitor something else."""
 
     @staticmethod
-    def norm(text):
+    def norm(text: str) -> str:
         """Lower case, `&` read as "and" (llms.txt writes both), no markdown emphasis, one space between words."""
         return re.sub(r'\s+', ' ', html.unescape(text).replace('&', ' and ').replace('*', '')).strip().lower()
 
     @staticmethod
-    def panel_texts(name):
+    def panel_texts(name: str) -> list[str]:
         """The text of each <text> element of the panel, unescaped, in drawing order."""
         return [html.unescape(t) for t in re.findall(r'<text[^>]*>([^<]*)</text>', getattr(sections, name)()[0].render(''))]
 
-    def line(self, text, start):
+    def line(self, text: str, start: str) -> str:
         found = [l for l in text.splitlines() if l.startswith(start)]
         self.assertEqual(len(found), 1, f'expected one line starting {start!r}')
         return found[0]
@@ -333,7 +337,7 @@ class CommandLine(unittest.TestCase):
         shutil.copytree(kit.HERE, self.src, ignore=shutil.ignore_patterns('__pycache__', 'test_*.py'))
         self.out = os.path.join(self.tmp, 'assets', 'profile')
 
-    def run_sections(self, *args):
+    def run_sections(self, *args: str) -> CompletedProcess[str]:
         return subprocess.run([sys.executable, '-B', os.path.join(self.src, 'sections.py'), *args], capture_output=True, text=True)
 
     def test_an_unknown_panel_name_lists_the_choices_and_builds_nothing(self):

@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type FocusEvent } from 'react'
-import { profile, areas, products, process } from './data/profile'
+import { profile, areas, products, process, type IconName } from './data/profile'
 type Tool = { n: string; d: string; c: string; l?: string; b?: string }
 const BASE = import.meta.env.BASE_URL
 const THIS_YEAR = new Date().getFullYear()   // the footer's © year, read once when the page loads
 
 /* Icons from Magnific stock, drawn as a mask so they take the text colour */
-function MIcon({ name, size = 22, label }: { name: string; size?: number; label?: string }) {
+function MIcon({ name, size = 22, label }: { name: IconName; size?: number; label?: string }) {
   const url = `url(${BASE}icons/${name}.svg)`
   return (
     <span
@@ -160,7 +160,7 @@ function Nav() {
 
 function ControlCenter() {
   const [state, setState] = useState({ agents: true, auto: true, online: true, secure: true })
-  const items: { key: keyof typeof state; icon: string; label: string; on: string; off: string; tone: string }[] = [
+  const items: { key: keyof typeof state; icon: IconName; label: string; on: string; off: string; tone: string }[] = [
     { key: 'agents', icon: 'ai', label: 'AI agents', on: 'Running', off: 'Paused', tone: '#7c3aed' },
     { key: 'auto', icon: 'bot', label: 'Automations', on: 'On', off: 'Off', tone: '#16a34a' },
     { key: 'online', icon: 'wifi', label: 'Availability', on: 'Open to work', off: 'Busy', tone: '#2563eb' },

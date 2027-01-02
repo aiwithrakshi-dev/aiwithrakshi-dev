@@ -50,8 +50,8 @@ part, [`llms.txt`](../llms.txt) and `site/src/data/profile.ts` say what the pane
 about me, the two products, the handles on the six find-me cards). A few checks run
 `sections.py` and `hero.py` as programs, from a copy of `profile-src/` in a temporary folder (the panel names on the command
 line, `cards` among them; a `logo.svg` with no path data), so nothing is written under `assets/`. Without `fonttools` every test
-is skipped; without `brotli` only the tests that embed the `.woff2` fonts are: the `finish()` tests and the two command-line
-checks that build panels.
+is skipped; without `brotli` only the tests that read the `.woff2` fonts are: the `finish()` tests, the two command-line
+checks that build panels, and the check that every tool name and category fits inside its chip on the stack panel.
 
 ## Changing a panel
 

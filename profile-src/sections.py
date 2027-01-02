@@ -31,7 +31,9 @@ def wrap(text: str, max_px: float, size: float, k: float = 0.53) -> list[str]:
 
 
 def tw(text: str, size: float, k: float = 0.55) -> float:
-    """Estimated width in px of `text` at font size `size`, the same character-width guess that wrap() makes."""
+    """Estimated width in px of `text` at font size `size`: `len(text) * size * k`, where `k` is the width of one character as a
+    fraction of the font size. The default 0.55 is not the 0.53 that wrap() takes for body text; the callers pass their own k
+    (0.5 to 0.56) for the weight and size they draw."""
     return len(text) * size * k
 
 

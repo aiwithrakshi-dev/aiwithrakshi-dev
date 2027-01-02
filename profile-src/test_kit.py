@@ -195,6 +195,30 @@ class Finish(unittest.TestCase):
         self.assertEqual(sorted(set(families)), ['IN'])  # Inter only: no Anton, serif, mono or Inter Display
         self.assertEqual(len(families), 3)  # Inter 400, 500 and 600
 
+    def test_each_embedded_font_holds_the_glyphs_of_the_text_and_no_others(self):
+        # A font is cut down to the characters the SVG draws. A character left out is not an error: the browser draws it in a
+        # system font instead. A font that is not cut down adds the whole Latin set (about 16 KB of woff2 per Inter weight, against
+        # about 1.5 KB for this text) to every SVG.
+        from fontTools.ttLib import TTFont
+        shown = 'It’s Mon · 9'
+        doc = kit.Doc(300, 100, 'subset')
+        doc.add(f'<text x="0" y="20" class="b">{shown}</text>')
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, 'out.svg')
+            kit.finish(doc, path)
+            with open(path, encoding='utf-8') as f:
+                svg = f.read()
+        fonts = re.findall(r'font-family:IN;src:url\(data:font/woff2;base64,([^)]+)\)', svg)
+        self.assertEqual(len(fonts), 3)  # Inter 400, 500 and 600
+        allowed = set(kit.text_chars(doc.render('')) + ' ')  # what finish() is asked to keep: the text and the CSS text
+        for data in fonts:
+            cmap = TTFont(io.BytesIO(base64.b64decode(data))).getBestCmap()
+            for ch in shown:
+                self.assertIn(ord(ch), cmap, f'{ch!r} was left out of the embedded font')
+            self.assertLessEqual(set(map(chr, cmap)) - {'\x00', '\r'}, allowed)  # tolerate NUL and CR, which some fontTools versions keep
+            self.assertNotIn(ord('Ž'), cmap)  # a letter Inter has but this SVG does not draw
+            self.assertLess(len(cmap), 120)
+
     def test_finish_embeds_the_bold_display_font_only_when_some_text_asks_for_weight_700(self):
         # Inter Display (class "d") is stored as 600 and 700. Headings are 600, so the 700 file, the larger of the two, is left out
         # unless an element in the SVG sets font-weight="700".

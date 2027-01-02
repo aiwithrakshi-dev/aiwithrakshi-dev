@@ -11,7 +11,8 @@ Run from the repository root:
 
 The panels are built in memory with Doc.render(''), so no fonts are embedded and no file is written; assets/profile/ is only
 looked at, never changed. They need fonttools and brotli (see build.sh): without fonttools they are all skipped, without brotli only
-the command-line checks that really build panels are, because they embed the .woff2 fonts.
+the checks that read the .woff2 fonts are: the command-line checks that really build panels and the one that measures the tool
+names against their chips on the stack panel.
 """
 from __future__ import annotations
 

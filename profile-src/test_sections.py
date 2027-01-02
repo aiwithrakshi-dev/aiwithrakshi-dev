@@ -305,6 +305,22 @@ class TextCopies(unittest.TestCase):
                 self.assertEqual(bullet, self.norm(fact).rstrip('.'), 'README.md, "About me"')
         self.assertEqual(len(bullets), len(facts))
 
+    def test_the_headline_numbers_of_the_site_are_the_ones_the_about_and_code_panels_draw(self):
+        ts = read_repo_file(self, 'site', 'src', 'data', 'profile.ts')
+        stats = re.findall(r"\{ value: ([\d.]+), decimals: (\d), suffix: '([^']*)', label: '([^']+)' \}", ts)
+        self.assertEqual(len(stats), 4, stats)   # 300+ tools, 20+ projects, 3.2M+ plays, 1.6M top Reel
+        about = [self.norm(t) for t in self.panel_texts('about')]
+        for value, decimals, suffix, label in stats[:3]:   # the three big tiles: the number on its own line, then its label
+            number = f'{float(value):.{decimals}f}{suffix}'.lower()
+            with self.subTest(number=number):
+                self.assertIn(number, about, 'a tile of the About panel')
+                self.assertTrue(any(t.startswith(self.norm(label)) for t in about), f'no tile says "{label}"')
+        self.assertIn('top reel 1.6m', about[about.index('3.2m+') + 1].split(' · ')[1])   # the 1.6M is in the label of the 3.2M+ tile
+        svg = sections.code()[0].render('')   # the lines of code are <tspan>s inside each <text>
+        code = self.norm(' '.join(re.sub(r'<[^>]+>', '', t) for t in re.findall(r'<text[^>]*>(.*?)</text>', svg)))
+        for claim in ('shipped: "20+ projects"', 'reach: "3.2m+ reel plays"'):
+            self.assertIn(claim, code, 'the code panel')
+
     def test_the_products_are_the_same_in_the_panel_the_readme_llms_txt_and_the_site(self):
         ts = read_repo_file(self, 'site', 'src', 'data', 'profile.ts')
         products = re.findall(r"name: '([^']+)', kind: '[^']*', blurb: '([^']+)', status: '([^']+)'", ts)

@@ -176,6 +176,35 @@ class Stack(unittest.TestCase):
         for name, n in pills.items():
             self.assertEqual(n, sum(1 for l in logos if l['c'] == name), name)
 
+    @staticmethod
+    def text_width(text: str, font: str, size: float) -> float:
+        """Width in px of `text` in the embedded font kit.FONT_FILES[font] at `size` px: the sum of the advance widths, kerning left out."""
+        from fontTools.ttLib import TTFont
+        ttf = TTFont(kit.FONT_FILES[font][3])
+        cmap, hmtx, units = ttf.getBestCmap(), ttf['hmtx'], ttf['head'].unitsPerEm
+        missing = sorted({c for c in text if ord(c) not in cmap})
+        if missing:
+            raise AssertionError(f'{missing} of {text!r} are not in the font, so the browser would draw them in a system font')
+        return sum(hmtx[cmap[ord(c)]][0] for c in text) * size / units
+
+    @unittest.skipUnless(HAS_BROTLI, 'measuring the text reads the .woff2 fonts, which needs brotli (pip install fonttools brotli)')
+    def test_every_tool_name_and_category_fits_inside_its_chip(self):
+        # The chips do not clip: a name that is too long for its 188 px chip is drawn across the chip's edge and into the next one.
+        # A name starts 54 px into the chip (13 px, weight 600) with its category below it (11 px, weight 500).
+        svg = sections.stack()[0].render('')
+        with open(os.path.join(kit.INPUT, 'logos.json'), encoding='utf-8') as f:
+            logos = json.load(f)
+        chips = re.findall(r'<rect x="([\d.-]+)" y="[\d.]+" width="188" height="54" .*?'
+                           r'<text x="([\d.-]+)" y="[\d.]+" class="b" font-weight="600" font-size="13" fill="[^"]+">([^<]+)</text>'
+                           r'<text x="[\d.-]+" y="[\d.]+" class="b" font-weight="500" font-size="11" fill="[^"]+">([^<]+)</text>', svg)
+        self.assertGreater(len(chips), len(logos), 'the chip markup changed: this test no longer finds the chips')
+        for chip_x, text_x, name, category in chips:
+            room = float(chip_x) + 188 - float(text_x)  # from where the text starts to the chip's right edge
+            name, category = html.unescape(name), html.unescape(category)
+            with self.subTest(name=name):
+                self.assertLessEqual(self.text_width(name, 'IN600', 13), room - 4, f'{name!r} is too wide for its chip')
+                self.assertLessEqual(self.text_width(category, 'IN500', 11), room - 4, f'{category!r} is too wide for its chip')
+
 
 class Readme(unittest.TestCase):
     """The profile README is what shows the SVGs, so it has to stay in step with assets/profile/."""

@@ -153,6 +153,45 @@ class EndlessStrips(unittest.TestCase):
                 self.assertEqual(sorted(first ^ last), [], 'what is in the panel changes when the strip starts again')
 
 
+class LoadLogos(unittest.TestCase):
+    """load_logos() reads input/logos.json for stack(). It needs no brotli: nothing here draws a panel."""
+
+    def load(self, data):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, 'logos.json')
+            with open(path, 'w', encoding='utf-8') as f:
+                json.dump(data, f)
+            return sections.load_logos(path)
+
+    def test_the_committed_file_loads_unchanged(self):
+        with open(os.path.join(kit.INPUT, 'logos.json'), encoding='utf-8') as f:
+            self.assertEqual(sections.load_logos(), json.load(f))
+
+    def test_an_entry_without_a_logo_is_named_by_file_place_and_tool(self):
+        # stack() used to end in a bare `KeyError: 'w'` that named neither the file nor the tool
+        good = {'n': 'Alpha', 'c': 'AI Chat', 'w': 'AAAA', 'b': None}
+        with self.assertRaises(ValueError) as caught:
+            self.load([good, {'n': 'Beta', 'c': 'Design'}])
+        message = str(caught.exception)
+        self.assertIn('logos.json entry 2 (Beta)', message)
+        self.assertIn('"w"', message)
+
+    def test_an_entry_without_a_name_or_with_a_category_that_is_not_text_says_which_key(self):
+        for entry, place, key in (({'c': 'Image', 'w': 'AAAA'}, 'entry 1:', '"n"'), ({'n': 'Gamma', 'c': 7, 'w': 'AAAA'}, 'entry 1 (Gamma):', '"c"')):
+            with self.subTest(entry=entry):
+                with self.assertRaises(ValueError) as caught:
+                    self.load([entry])
+                self.assertIn(place, str(caught.exception))
+                self.assertIn(key, str(caught.exception))
+
+    def test_a_file_that_is_not_a_list_of_objects_is_refused(self):
+        for data, shown in (({'n': 'Alpha'}, 'dict'), ([['Alpha']], 'entry 1 must be an object')):
+            with self.subTest(data=data):
+                with self.assertRaises(ValueError) as caught:
+                    self.load(data)
+                self.assertIn(shown, str(caught.exception))
+
+
 class Stack(unittest.TestCase):
     def test_the_premium_tool_count_in_the_heading_is_the_number_of_logos(self):
         with open(os.path.join(kit.INPUT, 'logos.json'), encoding='utf-8') as f:

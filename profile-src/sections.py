@@ -257,12 +257,31 @@ def products() -> tuple[Doc, str]:
 
 
 # ---------------- AI stack ----------------
+def load_logos(path: str | None = None) -> list[dict]:
+    """The tools in input/logos.json (or in the file `path`), in file order. An entry has 'n' (the tool's name), 'c' (its category),
+    'w' (its logo as base64 webp) and 'b' (a background colour, or null). Raises ValueError naming the file, the entry's place in it
+    and its name when the file is not a list or an entry has no 'n', 'c' or 'w' in text: stack() would otherwise stop with a bare
+    KeyError such as KeyError: 'w', which names neither the file nor the tool."""
+    path = path or os.path.join(INPUT, 'logos.json')
+    with open(path, encoding='utf-8') as f: logos = json.load(f)
+    if not isinstance(logos, list):
+        raise ValueError(f'{path} must be a list of tools, not a JSON {type(logos).__name__}')
+    for i, entry in enumerate(logos, 1):
+        if not isinstance(entry, dict):
+            raise ValueError(f'{path} entry {i} must be an object with "n", "c" and "w", not {json.dumps(entry)[:40]}')
+        who = f' ({entry["n"]})' if isinstance(entry.get('n'), str) else ''
+        for key, what in (('n', 'the tool name'), ('c', 'its category'), ('w', 'its logo as base64 webp')):
+            if not isinstance(entry.get(key), str):
+                raise ValueError(f'{path} entry {i}{who}: "{key}" ({what}) is missing or is not text')
+    return logos
+
+
 def stack() -> tuple[Doc, str]:
     """AI stack panel: 11 category pills (they wrap to two lines, 8 and 3 in the committed stack.svg), each with how many logos in
     input/logos.json have that category ('c'), above three rows of logo chips that scroll sideways for ever. The chips are not grouped:
     the logos are dealt in file order to the three rows (every third one each). Returns (Doc, file name)."""
     H = 516
-    with open(os.path.join(INPUT, 'logos.json'), encoding='utf-8') as f: logos = json.load(f)
+    logos = load_logos()
     d = Doc(1200, H, 'My AI stack — 91 premium AI tools, used daily, sorted by what they do. Hands-on with 300+ AI tools in total.')
     page(d, [(80, 100, 220, ORANGE, .20), (1150, 420, 240, BLUE, .20)])
     d.add(f'<g class="up">{eyebrow(X0, 70, "My AI stack")}{heading(X0, 126, "91 premium AI tools, ", "used daily.", 50)}',

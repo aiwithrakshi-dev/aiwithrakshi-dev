@@ -1,8 +1,10 @@
 """Tests for the SVG building blocks in kit.py: icon(), Doc (ids, gradients, render), page(), eyebrow() / heading() and finish().
 
-Run from the repository root (or from profile-src/):
+Run from the repository root:
 
     python3 -m unittest discover -s profile-src -v
+
+(From inside profile-src/ that command fails with "Start directory is not importable"; there, leave out -s profile-src.)
 
 Every file is written to a temporary folder; assets/profile/ is never touched. They need fonttools and brotli (the build's
 own requirements, see build.sh): without fonttools they are all skipped, without brotli only the finish() tests are, because

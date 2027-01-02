@@ -9,7 +9,8 @@ texts sum up its heading and key facts). Needs fonttools and brotli.
 from __future__ import annotations
 import sys, os, json, base64
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kit import *
+from kit import (BLUE, CYAN, GRADS, GREEN, INDIGO, INK, INPUT, MUTED, ORANGE, OUT_DIR, PINK, PURPLE, SOFT,
+                 Doc, esc, eyebrow, finish, heading, icon, page)
 
 OUT = OUT_DIR + os.sep
 X0, CONTENT = 64, 1072

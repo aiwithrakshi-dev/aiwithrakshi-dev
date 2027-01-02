@@ -10,7 +10,7 @@ import sys, re, base64
 import os
 from typing import Literal, overload
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kit import *
+from kit import BLUE, GREEN, ICONS, INDIGO, INK, INPUT, MUTED, ORANGE, OUT_DIR, PINK, Doc, esc, eyebrow, finish, icon, page
 
 W, H = 1200, 676
 d = Doc(W, H, "Rakshith — Founder & CEO, MyDesignNexus · AI Generalist. I help businesses put AI to work: automation, AI calling agents, custom software and AI-produced content. Hassan & Bengaluru, Karnataka, India. Book a free 1:1 call.")

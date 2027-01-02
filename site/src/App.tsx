@@ -474,7 +474,7 @@ function Contact() {
           <h2 className="serif big">Let's build<br /><em>together.</em></h2>
           <p>Need an AI automation, a calling agent, an app or AI content for your business? Tell me what you're working on.</p>
           <ul className="links">
-            {links.map(l => <li key={l.label}><a href={l.url} target="_blank" rel="noopener noreferrer">{l.label} ↗</a></li>)}
+            {links.map(l => <li key={l.label}><a href={l.url} target="_blank" rel="noopener noreferrer">{l.label}<span aria-hidden="true">{'\u00a0'}↗</span></a></li>)}
           </ul>
         </div>
         <img className="collab-avatar" src={`${BASE}img/avatar-square.webp`} alt="" width="320" height="320" loading="lazy" />

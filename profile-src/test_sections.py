@@ -127,8 +127,9 @@ class EndlessStrips(unittest.TestCase):
         root = ET.fromstring(svg)
         ns = '{http://www.w3.org/2000/svg}'
         shift = re.search(r'@keyframes ' + strip + r'\{from\{transform:translateX\((-?[\d.]+)px\)\}to\{transform:translateX\((-?[\d.]+)px\)\}\}', svg)
+        assert shift is not None, f'no @keyframes rule for .{strip} in the svg: this test reads its two translateX values'
         group = next(g for g in root.iter(ns + 'g') if g.get('class') == strip)
-        items = [(u.get('href'), float(u.get('x'))) for u in group.iter(ns + 'use')]
+        items = [(u.get('href'), float(u.attrib['x'])) for u in group.iter(ns + 'use')]
         # an item reaches `reach` px to the right of its x, so it is in the panel from -reach up to 1200
         return [{(what, round(x + float(t), 2)) for what, x in items if -reach < x + float(t) < 1200} for t in shift.groups()]
 

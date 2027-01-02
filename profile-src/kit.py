@@ -201,7 +201,11 @@ def fonts_css(chars: str, needed: Iterable[str]) -> str:
         fam, w, style, path = FONT_FILES[key]
         # recalcTimestamp=False: by default fontTools writes the time of the run into the font's head table, which made the
         # embedded font, and so the whole SVG, differ on every rebuild of identical sources.
-        f = TTFont(path, recalcTimestamp=False)
+        try:
+            f = TTFont(path, recalcTimestamp=False)
+        except ImportError as err:  # fontTools says only "No module named brotli" when it meets a .woff2 without brotli
+            raise ImportError(f'profile-src needs fonttools and brotli to read {os.path.basename(path)}: '
+                              f'pip install fonttools brotli ({err})') from err
         opts = ftsubset.Options()
         opts.flavor = 'woff2'
         opts.layout_features = ['kern', 'liga', 'calt', 'tnum'] if fam in ('IN', 'ID') else ['kern', 'liga']

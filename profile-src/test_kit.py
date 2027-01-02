@@ -166,6 +166,25 @@ class TextMarkup(unittest.TestCase):
         self.assertIn('font-size="52.0"', svg)  # 1.04 x size, for the italic serif
 
 
+class FontsCss(unittest.TestCase):
+    def test_a_woff2_that_cannot_be_read_without_brotli_names_the_font_and_the_pip_command(self):
+        # fontTools raises a bare ImportError("No module named brotli") from inside TTFont() for a .woff2; a direct
+        # `python3 sections.py` without brotli ended in that line alone. Stand in for it, so that this test also runs without brotli.
+        def no_brotli(path, **kwargs):
+            raise ImportError('No module named brotli')
+        original = kit.TTFont
+        kit.TTFont = no_brotli
+        try:
+            with self.assertRaises(ImportError) as caught:
+                kit.fonts_css('abc', ['IN400'])
+        finally:
+            kit.TTFont = original
+        message = str(caught.exception)
+        self.assertIn('inter-latin-400-normal.woff2', message)
+        self.assertIn('pip install fonttools brotli', message)
+        self.assertIn('No module named brotli', message)  # fontTools's own words stay in the message
+
+
 @unittest.skipIf(brotli is None, 'finish() reads the .woff2 fonts, which needs brotli (pip install fonttools brotli)')
 class Finish(unittest.TestCase):
     def test_finish_writes_utf8_so_the_symbols_survive_on_any_platform_default(self):

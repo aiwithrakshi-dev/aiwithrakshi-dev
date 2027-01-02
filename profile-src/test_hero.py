@@ -97,6 +97,22 @@ class Hero(unittest.TestCase):
                 for i, (delay, label) in enumerate(chips):
                     self.assertEqual(int(delay) % cycle, 2 * i, f'{label} is not lit from {2 * i} s')
 
+    def test_the_role_tagline_and_location_drawn_on_the_card_are_the_ones_in_the_readme_and_the_site(self):
+        # The panel is the reference: the README's "Read as text" part and site/src/data/profile.ts repeat these three sentences.
+        def norm(text):
+            return re.sub(r'\s+', ' ', html.unescape(text).replace('&', ' and ').replace('*', '')).strip().lower()
+        drawn = norm(' '.join(re.findall(r'<text[^>]*>([^<]*)</text>', self.svg)))
+        root = os.path.join(kit.HERE, '..')
+        with open(os.path.join(root, 'README.md'), encoding='utf-8') as f:
+            readme = norm(f.read().split('<summary><b>Read as text</b></summary>', 1)[1].split('</details>', 1)[0])
+        with open(os.path.join(root, 'site', 'src', 'data', 'profile.ts'), encoding='utf-8') as f:
+            ts = f.read()
+        for key in ('role', 'tagline', 'location'):
+            with self.subTest(sentence=key):
+                sentence = norm(re.search(r"\n  " + key + r": '([^']+)'", ts).group(1))
+                self.assertIn(sentence, drawn, f'hero.py draws something else than profile.ts {key}')
+                self.assertIn(sentence, readme, f'README.md, "Read as text", differs from profile.ts {key}')
+
     def test_the_readme_alt_text_is_the_panel_label(self):
         with open(os.path.join(kit.HERE, '..', 'README.md'), encoding='utf-8') as f:
             alt = re.search(r'<img src="assets/profile/hero\.svg" alt="([^"]*)"', f.read())

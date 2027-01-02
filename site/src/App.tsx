@@ -143,7 +143,7 @@ function Nav() {
         <button ref={burgerRef} className="burger" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="nav-menu" onClick={() => setOpen(o => !o)}>
           <span /><span /><span />
         </button>
-        <a href="#home" className="brand" aria-label="R. Rakshith, home">R<span>.</span></a>
+        <a href="#home" className="brand" aria-label="R. Rakshith, home" onClick={() => setOpen(false)}>R<span>.</span></a>
         <ul id="nav-menu" className={open ? 'open' : ''}>
           {NAV.map(n => (
             <li key={n.id}>
@@ -151,7 +151,7 @@ function Nav() {
             </li>
           ))}
         </ul>
-        <a className="nav-cta" href="#contact">Let's talk</a>
+        <a className="nav-cta" href="#contact" onClick={() => setOpen(false)}>Let's talk</a>
       </nav>
       <div className="tab-plate" aria-hidden="true">PORTFOLIO</div>
     </header>

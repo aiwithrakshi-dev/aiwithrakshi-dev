@@ -3,9 +3,11 @@ points at an SVG that is committed in assets/profile/. The README is checked the
 committed SVG, with an alt text. The text copies of the panels (the README's "Read as text", llms.txt, site/src/data/profile.ts) must
 say what the panels say: the number of premium tools, the skills, services, facts about me and products.
 
-Run from the repository root (or from profile-src/):
+Run from the repository root:
 
     python3 -m unittest discover -s profile-src -v
+
+(From inside profile-src/ that command fails with "Start directory is not importable"; there, leave out -s profile-src.)
 
 The panels are built in memory with Doc.render(''), so no fonts are embedded and no file is written; assets/profile/ is only
 looked at, never changed. They need fonttools and brotli (see build.sh): without fonttools they are all skipped, without brotli only

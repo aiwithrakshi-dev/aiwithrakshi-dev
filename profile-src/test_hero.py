@@ -1,8 +1,10 @@
 """Checks on hero.svg, the one panel sections.py does not draw.
 
-Run from the repository root (or from profile-src/):
+Run from the repository root:
 
     python3 -m unittest discover -s profile-src -v
+
+(From inside profile-src/ that command fails with "Start directory is not importable"; there, leave out -s profile-src.)
 
 hero.py builds its panel when it is imported, so the import is done with kit.finish swapped for a function that only keeps
 the document: nothing is written under assets/. It needs fonttools, because kit.py imports it; without it the tests are skipped.

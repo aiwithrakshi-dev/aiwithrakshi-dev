@@ -1,8 +1,10 @@
 """Tests for the pure text helpers of the profile builders: kit.esc / kit.text_chars and sections.wrap / tw / stag.
 
-Run from the repository root (or from profile-src/):
+Run from the repository root:
 
     python3 -m unittest discover -s profile-src -v
+
+(From inside profile-src/ that command fails with "Start directory is not importable"; there, leave out -s profile-src.)
 
 They build no SVG and write nothing. They need fonttools, because kit.py imports it; without it the tests are skipped. They
 do not need brotli, which only the tests that embed a .woff2 font read.
